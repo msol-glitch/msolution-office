@@ -357,6 +357,7 @@ async function start() {
   try { ST.boot = await rpc('office_bootstrap'); }
   catch (e) { if (/2단계/.test(e.message)) return renderMfaLogin(); toast(e.message, true); S = null; sessionStorage.removeItem('mso_s'); return renderLogin(); }
   if (new URLSearchParams(location.search).get('next') === 'home') { location.replace('./'); return; }
+  if (new URLSearchParams(location.search).get('next') === 'center') { location.replace('./center.html'); return; }
   renderShell(); loadAlerts();
   clearInterval(ST.alertTimer); ST.alertTimer = setInterval(loadAlerts, 60000);
 }
