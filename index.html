@@ -183,7 +183,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
   <div class="w focus"><h3><span class="k">FOCUS</span>집중</h3><div class="tm" id="ft">25:00</div><div class="bt"><button class="go" id="fgo" aria-label="시작·멈춤">▶</button><button id="frs" aria-label="처음으로">↺</button></div></div>
   <div class="w note"><h3><span class="k">NOTE</span>쪽지<span class="r">함께 봄</span></h3><ul id="nl"></ul><form class="row" id="nf"><input id="ni" maxlength="300" placeholder="새 쪽지" aria-label="쪽지 내용"><button aria-label="쪽지 추가">＋</button></form></div>
   <div class="w"><h3><span class="k">MATRIX</span>업무 정리<span class="r">나만 보임 · 누르면 지움</span></h3><div class="mx" id="mx"></div></div>
-  <div class="w ev"><h3><span class="k">CALENDAR</span>일정<span class="r">함께 봄</span></h3><ul id="evl"></ul><form class="row" id="evf" style="flex-wrap:wrap"><input id="evd" type="date" aria-label="날짜" style="flex:0 1 150px"><input id="evt" maxlength="200" placeholder="일정 (예: 정기감사)" aria-label="일정 내용"><button aria-label="일정 추가">＋</button></form></div>
+  <div class="w ev"><h3><span class="k">CALENDAR</span>일정<span class="r">나만 보임</span></h3><ul id="evl"></ul><form class="row" id="evf" style="flex-wrap:wrap"><input id="evd" type="date" aria-label="날짜" style="flex:0 1 150px"><input id="evt" maxlength="200" placeholder="일정 (예: 정기감사)" aria-label="일정 내용"><button aria-label="일정 추가">＋</button></form></div>
   <div class="w wx" id="wx"><h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo</span></h3><p>불러오는 중…</p></div>
   <div class="w"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
   <div class="w"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="#factory">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
@@ -192,7 +192,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 
 <section class="view" id="v-board" aria-label="칸반">
  <div class="bh"><h2>칸반</h2>
-  <form id="addf" autocomplete="off"><input id="nt" maxlength="300" placeholder="새 카드 (예: 금형수리의뢰서 회신 확인)" aria-label="새 카드 제목"><select id="kw" aria-label="담당"><option>대표</option><option>생관</option></select><select id="kl" aria-label="라인"><option value="">라인 없음</option></select><input id="kd" type="date" aria-label="기한" style="flex:0 1 160px"><button type="submit">카드 추가</button></form>
+  <form id="addf" autocomplete="off"><input id="nt" maxlength="300" placeholder="새 카드 (예: 금형수리의뢰서 회신 확인)" aria-label="새 카드 제목"><select id="kw" aria-label="담당"></select><select id="kl" aria-label="라인"><option value="">라인 없음</option></select><input id="kd" type="date" aria-label="기한" style="flex:0 1 160px"><button type="submit">카드 추가</button></form>
  </div>
  <div class="kb" id="kb"></div>
 </section>
@@ -225,7 +225,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.0'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.1'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -275,7 +275,7 @@ setInterval(()=>{if(S&&Date.now()-lastAct>CFG.idleMinutes*60000)logout()},30000)
 let D=null,flt=null,busy=false;
 const pref=(()=>{try{return JSON.parse(localStorage.getItem('msol-home-pref')||'{}')}catch(e){return{}}})();
 const savePref=()=>{try{localStorage.setItem('msol-home-pref',JSON.stringify(pref))}catch(e){}};
-const H=k=>(D?.home||[]).filter(i=>i.kind===k);
+const H=k=>(D?.home||[]).filter(i=>i.kind===k&&(k==='note'||k==='photo'||i.mine));
 const LINES=()=>D?.lines||{};
 async function load(){if(busy)return;busy=true;try{D=await rpc('office_home_status');$('app').hidden=false;$('gate').hidden=true;render()}catch(e){fail(e)}finally{busy=false}}
 async function act(fn,args,okMsg,undoFn){try{const r=await rpc(fn,args);await load();if(okMsg)toast(okMsg,undoFn);return r}catch(e){fail(e)}}
@@ -315,7 +315,7 @@ function wait(){const {safe,hist}=items(),f=x=>!flt||x.team===flt,S=safe.filter(
  $('wField').innerHTML=`<h3><span class="k">TBM</span>${day===td?'오늘':'최근'} 현장<span class="r">${day?md(day):''} 참석/계획</span></h3><div class="fd">`+(T.map(t=>{const b=tb[t]||{n:0,att:0,nulls:0},p=pt[t],pl=D.plan[t]||0;
   return `<b>${esc(t)}</b><div class="bar"><i style="width:${pl?Math.min(100,b.att/pl*100):0}%"></i></div><span>${b.att}/${pl}</span><small>TBM ${b.n}건 · ${p?`순회 ${p.n}회 · 지적 ${p.bad}`:'순회 기록 없음'}${b.nulls?` · <em>참석 수 빈 칸 ${b.nulls}건</em>`:''}</small>`}).join('')||'<p class="empty">기록 없음</p>')+'</div>'}
 document.addEventListener('click',e=>{const s=e.target.closest('[data-up]')?.dataset.up;
- if(s){const {safe,hist}=items(),x=[...safe,...hist].find(i=>i.src===s);if(x){e.target.disabled=true;act('office_board_save',{title:x.title.slice(0,300),col:'접수',who:'대표',line:x.line||x.team||'',due:x.due||'',src:s},'칸반 [접수]에 올렸습니다')}}
+ if(s){const {safe,hist}=items(),x=[...safe,...hist].find(i=>i.src===s);if(x){e.target.disabled=true;act('office_board_save',{title:x.title.slice(0,300),col:'접수',who:D.me?.name||'',line:x.line||x.team||'',due:x.due||'',src:s},'칸반 [접수]에 올렸습니다')}}
  if(e.target.id==='clr'){flt=null;render()}});
 
 // ── 할 일·쪽지·4칸·일정 (Supabase 저장) ──
@@ -354,7 +354,7 @@ function srcState(c){if(!c.src)return'';const {safe,hist}=items();const open=[..
 function board(){const L0=D.board||[],f=c=>!flt||LINES()[c.line]===flt||c.line===flt;
  $('kb').innerHTML=COLS.map((k,i)=>{const L=L0.filter(c=>c.col===k&&f(c));return `<div class="kc" data-col="${k}"><h3>${k}<span>${L.length}</span></h3>${L.map(c=>{const ss=k!=='완료'?srcState(c):'',lk=c.src?(c.src.startsWith('safe')?URLS.safety:URLS.hist):'';
   return `<div class="card ${c.src?(c.src.startsWith('safe')?'src-safe':'src-hist'):''}" draggable="true" data-id="${c.id}"><div class="t">${esc(c.title)}</div><div class="m"><span class="tag">${esc(c.who||'')}</span>${c.line?`<span>${esc(c.line)}</span>`:''}${c.due?`<span${c.due<today()&&k!=='완료'?' style="color:var(--red);font-weight:700"':''}>~${md(c.due)}</span>`:''}${c.src?`<span>${c.src.startsWith('safe')?'안전':'이력'} 연결</span>`:''}${ss?`<span class="okc">${ss} → 완료로 옮기세요</span>`:''}<span>· ${esc(c.by)}</span></div><div class="mv">${lk?`<a href="${lk}" target="_blank" rel="noopener">원본 열기</a>`:''}${i>0?'<button data-mv="-1" aria-label="왼쪽 칸으로">◀</button>':''}${i<3?'<button data-mv="1" aria-label="오른쪽 칸으로">▶</button>':''}<button data-del aria-label="지우기">지우기</button></div></div>`}).join('')}${L.length?'':'<p class="empty" style="margin:4px">비어 있음</p>'}</div>`}).join('')}
-function fillLines(){const ls=Object.keys(LINES());for(const id of['kl','wl']){const s=$(id),v=s.value;s.innerHTML='<option value="">라인 없음</option>'+ls.map(l=>`<option>${esc(l)}</option>`).join('');s.value=v}}
+function fillLines(){const kw=$('kw'),ms=[...new Set([D.me?.name,...(D.members||[])].filter(Boolean))],kv=kw.value||D.me?.name||'';kw.innerHTML=ms.map(m=>`<option>${esc(m)}</option>`).join('');kw.value=ms.includes(kv)?kv:ms[0]||'';const ls=Object.keys(LINES());for(const id of['kl','wl']){const s=$(id),v=s.value;s.innerHTML='<option value="">라인 없음</option>'+ls.map(l=>`<option>${esc(l)}</option>`).join('');s.value=v}}
 $('addf').onsubmit=async e=>{e.preventDefault();const t=$('nt').value.trim();if(!t)return;const p={title:t,col:'접수',who:$('kw').value,line:$('kl').value,due:$('kd').value};$('nt').value='';$('kd').value='';await act('office_board_save',p)};
 const move=(id,col)=>act('office_board_save',{id,col});
 $('kb').onclick=e=>{const el=e.target.closest('.card');if(!el)return;const c=(D.board||[]).find(x=>String(x.id)===el.dataset.id);if(!c)return;
