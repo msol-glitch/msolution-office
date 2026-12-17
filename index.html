@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src data: blob:; connect-src https://ettopqmqnjzktdfygtuz.supabase.co https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src data: blob:; connect-src https://ettopqmqnjzktdfygtuz.supabase.co https://api.open-meteo.com; frame-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>엠솔루션 현황판</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -243,12 +243,9 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 </section>
 
 <section class="view" id="v-factory" aria-label="공장 트윈">
- <div class="bh"><h2>공장 트윈</h2></div>
- <div class="tw">
-  <div class="stage" id="stage"><div class="tb"><button id="vTop">위에서</button><button id="vIso">비스듬히</button><button id="vReset">처음 위치</button></div><div class="hint" id="hint">끌어서 돌리기 · 휠/두 손가락으로 확대 · 동을 누르면 모든 기록</div></div>
-  <div class="pane" id="pane"><h3>동을 고르세요</h3><p class="sub">트윈에서 동(건물)을 누르면 그 동의 이력·사건·안전 조치·위험제보·순회점검·TBM·칸반이 시간순으로 모두 나옵니다.</p><div class="lg"><span><i style="background:var(--red)"></i>미조치·기한 넘김</span><span><i style="background:var(--org)"></i>진행중 사건</span><span><i style="background:var(--acc)"></i>오늘 TBM 참석</span></div><p class="sub" id="extra"></p></div>
- </div>
- <svg id="sv" hidden></svg>
+ <div class="bh"><h2>공장 트윈</h2><a href="twin.html" target="_blank" rel="noopener" style="background:var(--card);padding:8px 12px;border-radius:10px;text-decoration:none;font-size:13px">새 창으로 크게 보기</a></div>
+ <iframe id="twf" title="공장 트윈 (평면 v55)" style="width:100%;height:calc(100vh - 150px);min-height:480px;border:0;border-radius:18px;background:#3d4046;display:block"></iframe>
+ <svg id="sv" hidden></svg><p id="extra" hidden></p>
 </section>
 </main></div></div>
 
@@ -259,7 +256,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.2'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.3'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -408,81 +405,8 @@ function plan(svg,small){
   const badge=(n,c,k)=>n?`<circle cx="${L+b.w-2.2-k*3.4}" cy="${T+2.2}" r="1.5" fill="${c}"/><text x="${L+b.w-2.2-k*3.4}" y="${T+2.8}" font-size="1.7" text-anchor="middle" fill="#fff" font-weight="700">${n}</text>`:'';
   return `<g class="bd" ${t?`data-team="${t}" tabindex="0" role="button" aria-label="${b.n} 보기"`:''}><rect x="${L}" y="${T}" width="${b.w}" height="${b.d}" rx="1.2" fill="${b.g?C('--soft'):(sel?'#fff6c2':C('--card'))}" stroke="${sel?C('--acc'):C('--line')}" stroke-width="${sel?.5:.3}" ${b.g?'stroke-dasharray="1 .6"':''}/><text x="${L+1}" y="${T+fs+.7}" font-size="${fs}" font-weight="700" fill="${b.g?C('--sub'):(sel?'#15171c':C('--ink'))}">${esc(b.n)}</text>${badge(s,C('--red'),0)}${badge(h,C('--org'),s?1:0)}${dots}</g>`}).join('');
  const p=tb['도장팀'],ex=$('extra');if(ex)ex.textContent=p?`판 밖: 도장팀 TBM ${p.n}건 · 참석 ${p.att}/${D.plan['도장팀']||0}`:''}
-const pick=e=>{const g=e.target.closest('[data-team]');if(!g)return;const b=BLD.find(x=>x.team===g.dataset.team);location.hash='factory';if(b)setTimeout(()=>selectBlock(b),60)};
+const ZID={'조립1팀':'t1','조립2팀':'t2','조립3팀':'t3'};const pick=e=>{const g=e.target.closest('[data-team]');if(!g)return;twinGo(ZID[g.dataset.team])};
 for(const id of['sv','mini']){$(id).addEventListener('click',pick);$(id).addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}})}
-
-// ── 3D 트윈 ──
-let TW=null,SEL=null,DET={},kf='all',kpage=60;
-function loadThree(){return window.THREE?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('3D 도구를 불러오지 못했습니다'));document.head.appendChild(sc)})}
-function teamState(t){if(!t||!D)return{s:0,h:0,att:0,pl:0};const {safe,hist}=items();const td=today(),dates=Object.keys(D.tbm||{}).sort(),tb=(D.tbm||{})[dates.includes(td)?td:dates[dates.length-1]]||{};
- return{s:safe.filter(x=>x.team===t).length,over:safe.some(x=>x.team===t&&x.over),h:hist.filter(x=>x.team===t).length,att:tb[t]?.att||0,pl:(D.plan||{})[t]||0}}
-let opening=false;
-function twinFlat(){$('stage').innerHTML='<p style="padding:16px">3D를 열 수 없어 평면으로 보여 드립니다.</p>';const sv=$('sv');sv.removeAttribute('hidden');$('stage').appendChild(sv);sv.style.height='100%';sv.style.width='100%';TW={resize(){},draw(){},paint(){plan(sv)}};sv.addEventListener('click',e=>{const g=e.target.closest('[data-team]');const b=g&&BLD.find(x=>x.team===g.dataset.team);if(b)selectBlock(b)})}
-async function twinOpen(){if(!D||!BLD.length)return;if(TW){TW.resize();TW.draw();return}if(opening)return;opening=true;
- try{await loadThree()}catch(e){twinFlat();return}
- try{ const st=$('stage'),R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio));st.prepend(R.domElement);
- const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1,0.5,800);
- sc.add(new THREE.HemisphereLight(0xffffff,0x8a8f99,0.95));const dl=new THREE.DirectionalLight(0xffffff,0.55);dl.position.set(-40,80,30);sc.add(dl);
- const x0=Math.min(...BLD.map(b=>b.x-b.w/2)),x1=Math.max(...BLD.map(b=>b.x+b.w/2)),z0=Math.min(...BLD.map(b=>b.z-b.d/2)),z1=Math.max(...BLD.map(b=>b.z+b.d/2));
- const cx=(x0+x1)/2,cz=(z0+z1)/2,span=Math.max(x1-x0,z1-z0);
- const gnd=new THREE.Mesh(new THREE.PlaneGeometry(x1-x0+16,z1-z0+16),new THREE.MeshLambertMaterial({color:0xd9dcd6}));gnd.rotation.x=-Math.PI/2;gnd.position.set(cx,-0.02,cz);sc.add(gnd);
- const meshes=[],labels=[];
- for(const b of BLD){const h=b.g?0.15:(b.h||6),m=new THREE.Mesh(new THREE.BoxGeometry(b.w,h,b.d),new THREE.MeshLambertMaterial({color:b.g?0xc9ccc4:0xffffff,transparent:true,opacity:b.g?0.9:0.93}));
-  m.position.set(b.x,h/2,b.z);m.userData.b=b;sc.add(m);meshes.push(m);
-  const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x5d636e}));e.position.copy(m.position);sc.add(e);
-  const lb=document.createElement('div');lb.className='lb'+(b.g?' g':'');lb.dataset.id=b.id;st.appendChild(lb);lb.onclick=()=>selectBlock(b);labels.push({el:lb,b,h})}
- const fit=()=>{const a=st.clientWidth/Math.max(1,st.clientHeight);return span*(a<1.2?1.25/Math.max(.45,a):1.05)};let th=-0.6,ph=0.95,rad=fit(),tx=cx,tz=cz;
- const place=()=>{cam.position.set(tx+rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph),tz+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tx,0,tz)};
- const resize=()=>{const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
- const v=new THREE.Vector3();
- function draw(){place();R.render(sc,cam);const w=st.clientWidth,h=st.clientHeight;
-  for(const L of labels){v.set(L.b.x,L.h+0.6,L.b.z).project(cam);L.el.style.display=v.z<1?'':'none';L.el.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,-100%)`}}
- function paint(){for(const m of meshes){const b=m.userData.b;if(b.g)continue;const s=teamState(b.team),sel=SEL&&SEL.id===b.id;m.material.color.set(sel?0xfff1a8:s.s?0xffd9d4:s.h?0xffe6c7:0xffffff)}
-  for(const L of labels){const b=L.b,s=teamState(b.team);L.el.classList.toggle('sel',!!(SEL&&SEL.id===b.id));L.el.innerHTML=`${esc(b.n)}${s.s?`<i class="r" title="미조치">${s.s}</i>`:''}${s.h?`<i class="o" title="진행중 사건">${s.h}</i>`:''}${b.team&&s.pl?`<i class="g" title="오늘 TBM 참석/계획">${s.att}/${s.pl}</i>`:''}`}
-  draw()}
- // 조작: 끌기 회전, 휠·두 손가락 확대, 오른쪽 끌기 이동
- const P=new Map();let moved=0,downAt=null;
- R.domElement.addEventListener('pointerdown',e=>{R.domElement.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});moved=0;downAt={x:e.clientX,y:e.clientY}});
- R.domElement.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;
-  if(P.size===2){const [a,c]=[...P.values()];const d0=Math.hypot(a.x-c.x,a.y-c.y);q.x=e.clientX;q.y=e.clientY;const [a2,c2]=[...P.values()];const d1=Math.hypot(a2.x-c2.x,a2.y-c2.y);rad=Math.min(span*4,Math.max(12,rad*d0/(d1||d0)));draw();moved=9;return}
-  q.x=e.clientX;q.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(q.b===2||e.shiftKey){const k=rad/600;tx-=(dx*Math.cos(th)+dy*Math.sin(th))*k;tz-=(-dx*Math.sin(th)+dy*Math.cos(th))*k}else{th-=dx*0.006;ph=Math.min(1.45,Math.max(0.05,ph-dy*0.006))}draw()});
- const up=e=>{P.delete(e.pointerId);if(moved<6&&downAt&&e.type==='pointerup'){const r=R.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,cam);const hit=rc.intersectObjects(meshes)[0];if(hit)selectBlock(hit.object.userData.b)}downAt=null};
- R.domElement.addEventListener('pointerup',up);R.domElement.addEventListener('pointercancel',up);R.domElement.addEventListener('contextmenu',e=>e.preventDefault());
- R.domElement.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(span*4,Math.max(12,rad*(1+Math.sign(e.deltaY)*0.1)));draw()},{passive:false});
- $('vTop').onclick=()=>{ph=0.05;draw()};$('vIso').onclick=()=>{ph=0.95;th=-0.6;draw()};$('vReset').onclick=()=>{th=-0.6;ph=0.95;rad=fit();tx=cx;tz=cz;draw()};
- new ResizeObserver(resize).observe(st);
- TW={resize,draw,paint};resize();paint()}catch(e){console.warn(e);twinFlat()}}
-function twinUpdate(){if(!TW&&$('v-factory').classList.contains('on'))twinOpen();if(TW)TW.paint();if(SEL&&$('v-factory').classList.contains('on'))detail(SEL,true)}
-async function selectBlock(b){SEL=b;kf='all';kpage=60;if(TW)TW.paint();await detail(b)}
-async function detail(b,quiet){const pane=$('pane');
- if(!b.team){pane.innerHTML=`<h3>${esc(b.n)}</h3><p class="sub">${esc(b.note||'')} · 출처 ${esc(b.src||'')}</p><p class="empty">이 동에 연결된 라인이 아직 없어 기록이 붙지 않습니다. 라인 기준표(safety.line_map)에 팀을 정하면 자동으로 기록이 붙습니다.</p>`;return}
- if(!quiet)pane.innerHTML=`<h3>${esc(b.n)}</h3><p class="sub">불러오는 중…</p>`;
- try{DET[b.team]=await rpc('office_twin_detail',{p_team:b.team})}catch(e){if(!quiet)fail(e);return}paneDraw()}
-function recs(d){const R=[];
- for(const e of d.events||[])R.push({k:'hist',at:e.at,t:e.title,x:[e.line,e.cat,e.four_m&&('4M '+e.four_m),e.action&&('조치: '+e.action),e.case_id&&('사건 #'+e.case_id)].filter(Boolean).join(' · ')});
- for(const c of d.cases||[])R.push({k:'case',at:c.last_at,t:c.title,x:[c.line,c.closed_at?'종결 '+md(c.closed_at):'진행중 · 처음 '+md(c.first_at),c.closed_note].filter(Boolean).join(' · '),src:c.closed_at?null:'hist:case'+c.id,line:c.line});
- for(const a of d.actions||[])R.push({k:'safe',at:a.at,t:String(a.label||'').replace(/^\[[^\]]+\]\s*/,''),x:[a.kind,a.status,a.due&&('기한 '+md(a.due)),a.action&&('조치: '+a.action),a.action_by].filter(Boolean).join(' · '),src:a.status!=='완료'?'safe:'+a.akey:null,due:a.due});
- for(const h of d.hazards||[])R.push({k:'haz',at:h.at,t:`[${h.no}] ${h.place||''} · ${h.body||''}`,x:(h.logs||[]).map(l=>`${md(l.at)} ${l.op}${l.by?' ('+l.by+')':''}${l.memo?' '+l.memo:''}`).join(' → ')});
- for(const p of d.patrol||[])R.push({k:'pat',at:p.at,t:`순회 ${p.kind||''} · 양호 ${p.ok??'-'} · 지적 ${p.bad??0}`,x:p.bad_text||''});
- for(const t of d.tbm||[])R.push({k:'tbm',at:t.at,t:`TBM ${t.line} · 참석 ${t.att??'빈칸'}${t.abs?` · 불참 ${t.abs}`:''}${t.min?` · ${(+t.min).toFixed(1)}분`:''}`,x:t.topic||''});
- for(const c of d.board||[])R.push({k:'card',at:c.at,t:c.title,x:[c.col,c.who,c.line,c.due&&('~'+md(c.due))].filter(Boolean).join(' · ')});
- return R.sort((a,b)=>new Date(b.at)-new Date(a.at))}
-const KN={all:'전체',hist:'이력',case:'사건',safe:'안전 조치',haz:'위험제보',pat:'순회',tbm:'TBM',card:'칸반'};
-function paneDraw(){const b=SEL,d=DET[b?.team];if(!b||!d)return;const s=teamState(b.team),all=recs(d),L=kf==='all'?all:all.filter(r=>r.k===kf);
- const cnt=k=>all.filter(r=>r.k===k).length;
- $('pane').innerHTML=`<h3>${esc(b.n)}</h3><p class="sub">${esc(b.note||'')}${b.note?' · ':''}배치 출처 ${esc(b.src||'')} · 기록 ${all.length}건</p>
- <div class="sm"><div>미조치<b class="${s.s?'r':''}">${s.s}</b></div><div>진행 사건<b class="${s.h?'o':''}">${s.h}</b></div><div>오늘 TBM<b>${s.att}/${s.pl}</b></div></div>
- <div class="ln">${(d.lines||[]).map(l=>`<span class="tag">${esc(l.line)} · ${l.plan}명</span>`).join('')}</div>
- <div class="chips">${Object.keys(KN).map(k=>{const n=k==='all'?all.length:cnt(k);return n||k==='all'?`<button data-kf="${k}" aria-pressed="${kf===k}">${KN[k]} ${n}</button>`:''}).join('')}</div>
- <ul class="tl2">${L.slice(0,kpage).map(r=>`<li><div class="d">${md(r.at)}<br>${hm(r.at)}</div><div><div class="t"><span class="k2 ${r.k}">${KN[r.k]}</span>${esc(r.t)}</div>${r.x?`<div class="x">${esc(r.x)}</div>`:''}${r.src?(cardFor(r.src)?'<button disabled>칸반에 있음</button>':`<button data-tw-up="${esc(r.src)}">칸반에 올리기</button>`):''}</div></li>`).join('')||'<li><div></div><div class="empty">기록 없음</div></li>'}</ul>
- ${L.length>kpage?`<button id="more" style="width:100%;margin-top:8px">더 보기 (${L.length-kpage}건 남음)</button>`:''}
- <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><a class="tag" href="${URLS.hist}" target="_blank" rel="noopener">이력센터 열기</a><a class="tag" href="${URLS.safety}" target="_blank" rel="noopener">안전앱 열기</a><button id="onlyTeam" style="min-height:30px;font-size:12px">홈에서 이 팀만 보기</button></div>`}
-$('pane').addEventListener('click',e=>{const t=e.target;
- if(t.dataset.kf){kf=t.dataset.kf;kpage=60;paneDraw()}
- else if(t.id==='more'){kpage+=60;paneDraw()}
- else if(t.id==='onlyTeam'&&SEL){flt=SEL.team;location.hash='home';render()}
- else if(t.dataset.twUp){const src=t.dataset.twUp,r=recs(DET[SEL.team]).find(x=>x.src===src);if(r){t.disabled=true;act('office_board_save',{title:r.t.slice(0,300),col:'접수',who:D.me?.name||'',line:r.line||SEL.team,due:r.due||'',src},'칸반 [접수]에 올렸습니다')}}});
 
 // ── 유틸 (화면 안에서만 처리, 서버 전송 없음) ──
 document.querySelectorAll('.tl .open').forEach(b=>b.onclick=()=>{const t=b.closest('.tl');t.classList.toggle('on');b.textContent=t.classList.contains('on')?'닫기':'열기'});
@@ -508,6 +432,10 @@ function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools
 addEventListener('hashchange',route);
 function render(){if(!D)return;top();fillLines();strip();wait();todo();notes();mx();ev();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
 
+// 공장 화면 = 대표님과 만든 상세 트윈(평면 v55)을 그대로 띄움 (twin.html)
+function twinGo(zid){const f=$('twf'),u='twin.html'+(zid?'#z='+zid:'');if(location.hash!=='#factory')location.hash='factory';if(!f.getAttribute('src'))f.setAttribute('src',u);else if(zid)f.contentWindow.location.hash='z='+zid}
+function twinOpen(){const f=$('twf');if(f&&!f.getAttribute('src'))f.setAttribute('src','twin.html')}
+function twinUpdate(){}
 // ── 시작 ──
 route();
 if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},CFG.refreshSec*1000);setInterval(weather,30*60000);addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
