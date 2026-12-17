@@ -758,7 +758,7 @@ let HS=null,DET={},cur=null,kf='all',kpage=60,open=false;
 function st(id){const t=TEAM[id];if(!HS||!t)return null;const L=HS.lines||{},td=ymd(new Date()),ds=Object.keys(HS.tbm||{}).sort(),tb=(HS.tbm||{})[ds.includes(td)?td:ds[ds.length-1]]||{};
  return{s:(HS.actions||[]).filter(a=>a.team===t).length,h:(HS.cases||[]).filter(c=>L[c.line]===t).length,att:tb[t]?.att||0,pl:(HS.plan||{})[t]||0}}
 // 동 이름표: 블록을 가리지 않게 블록 위쪽(뒤쪽) 가장자리 바깥에 작게 붙이고, 상태 숫자도 이름표 안에 같이 표시
-const TLAB={};labels.forEach(l=>{if(l.kind!=='team')return;const t=TM[l.team];const DOWN=['t1','iqc','inj','trf'];if(t.w<3.5||/마당/.test(t.n)||DOWN.includes(t.id)){l.y=yOf(l.team);l.z=t.z+t.d/2+1.2}else{l.y=yOf(l.team)+1.6;l.z=t.z-t.d/2-1.2;l.e.classList.add('cxup')}l.e.classList.add('cxtm');TLAB[l.team]=l});
+const TLAB={};labels.forEach(l=>{if(l.kind!=='team')return;if(l.team==='gap'){l.e.remove();l.x=1e6;return}const t=TM[l.team];const DOWN=['t1','iqc','inj','trf'];if(t.w<3.5||/마당/.test(t.n)||DOWN.includes(t.id)){l.y=yOf(l.team);l.z=t.z+t.d/2+1.2}else{l.y=yOf(l.team)+1.6;l.z=t.z-t.d/2-1.2;l.e.classList.add('cxup')}l.e.classList.add('cxtm');TLAB[l.team]=l});
 function paintB(){Object.entries(TLAB).forEach(([id,l])=>{const t=TM[id],s=st(id);l.e.innerHTML=esc(t.n)+(s?`${s.s?`<i class="r" title="미조치">${s.s}</i>`:''}${s.h?`<i class="o" title="진행중 사건">${s.h}</i>`:''}${s.pl?`<i class="g" title="오늘 TBM 참석/계획">${s.att}/${s.pl}</i>`:''}`:'')})}
 // 기록 서랍
 const dr=document.createElement('aside');dr.id='cxd';dr.hidden=true;document.body.appendChild(dr);
