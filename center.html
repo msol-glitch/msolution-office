@@ -152,11 +152,14 @@ button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .rbig img{max-width:100%;max-height:80vh;border-radius:8px}
 .rbig button{background:#fff;color:#1b1d21}
 
+[hidden]{display:none!important}
+.cxhome{display:inline-flex;align-items:center;margin-right:8px;padding:0 12px;min-height:38px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:inherit;text-decoration:none;font-size:14px;white-space:nowrap}
 #cxmsg{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:60;max-width:min(92vw,460px);background:#fff;border:1px solid #c9c4b8;border-radius:8px;padding:10px 14px;font-size:13px;line-height:1.55;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 #cxmsg a{color:#8a4b12;font-weight:700}
-.cxb{position:absolute;transform:translate(-50%,-100%);display:flex;gap:3px;border:0;background:none;padding:0;cursor:pointer;z-index:4}
-.cxb i{font-style:normal;font:700 11px/1 inherit;padding:3px 6px;border-radius:9px;color:#fff;background:#666}
-.cxb i.r{background:#c0392b}.cxb i.o{background:#d9822b}.cxb i.g{background:#3f7d4e}
+.lb.tm.cxtm{transform:translate(-50%,6px);font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;background:#ffffffd9;display:flex;gap:4px;align-items:center}
+.lb.tm.cxtm.cxup{transform:translate(-50%,calc(-100% - 8px))}
+.lb.tm.cxtm i{font-style:normal;font-size:11px;line-height:1;padding:2px 5px;border-radius:8px;color:#fff;background:#666}
+.lb.tm.cxtm i.r{background:#c0392b}.lb.tm.cxtm i.o{background:#d9822b}.lb.tm.cxtm i.g{background:#3f7d4e}
 #cxt{color:#2b2a27;position:fixed;right:14px;bottom:14px;z-index:40;border:1px solid #b9b2a3;background:#fbfaf6;border-radius:18px;padding:8px 14px;font:600 13px inherit;cursor:pointer}
 #cxd{color:#2b2a27;position:fixed;right:14px;bottom:58px;z-index:40;width:min(420px,calc(100vw - 28px));max-height:min(70vh,640px);overflow:auto;background:#fbfaf6;border:1px solid #c9c4b8;border-radius:10px;padding:12px 14px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.14)}
 #cxd h3{margin:0 0 2px;font-size:15px}#cxd .cs{margin:4px 0;color:#6b665c;font-size:12px}
@@ -445,7 +448,7 @@ const v3=new THREE.Vector3();
 function place(el,x,y,z,w,h){v3.set(x,y,z).project(cam);const px=(v3.x+1)/2*w,py=(1-v3.y)/2*h;el.style.left=px+'px';el.style.top=py+'px';return px>-50&&px<w+50&&py>-20&&py<h+40}
 function loop(t){if(anim)anim(t);R.render(S,cam);const w=fig.clientWidth,h=fig.clientHeight;
  labels.forEach(l=>{let show;
-  if(l.kind==='team')show=LY.names&&!focus;
+  if(l.kind==='team')show=!focus||focus===l.team;
   else if(l.kind==='tape')show=(LY.names||selT===l.ti)&&LY.tape&&focus===l.team&&!D.tape[l.ti].del;
   else show=focus===l.team&&(LY.names||sel===l.i)&&!(l.kind==='eq'&&D.eq[l.i].del);
   if(l.kind==='team'&&TM[l.team].kind==='ground'&&!LY.ground)show=false;
@@ -754,10 +757,9 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 let HS=null,DET={},cur=null,kf='all',kpage=60,open=false;
 function st(id){const t=TEAM[id];if(!HS||!t)return null;const L=HS.lines||{},td=ymd(new Date()),ds=Object.keys(HS.tbm||{}).sort(),tb=(HS.tbm||{})[ds.includes(td)?td:ds[ds.length-1]]||{};
  return{s:(HS.actions||[]).filter(a=>a.team===t).length,h:(HS.cases||[]).filter(c=>L[c.line]===t).length,att:tb[t]?.att||0,pl:(HS.plan||{})[t]||0}}
-// 동 위 상태 표시
-const BD={};D.teams.forEach(t=>{if(!TEAM[t.id])return;const e=document.createElement('button');e.type='button';e.className='cxb';e.onclick=()=>{focusTeam(t.id)};fig.appendChild(e);BD[t.id]={e,t}});
-function paintB(){Object.values(BD).forEach(({e,t})=>{const s=st(t.id);e.innerHTML=s?`${s.s?`<i class="r" title="미조치">${s.s}</i>`:''}${s.h?`<i class="o" title="진행중 사건">${s.h}</i>`:''}${s.pl?`<i class="g" title="오늘 TBM 참석/계획">${s.att}/${s.pl}</i>`:''}`:'';e.dataset.empty=e.innerHTML?'':'1'})}
-const _rl=rLoop;rLoop=function(w,h){_rl(w,h);Object.values(BD).forEach(({e,t})=>{let show=!e.dataset.empty&&(!focus||focus===t.id);if(show)show=place(e,t.x+t.w/2-1.5,yOf(t.id)+3.2,t.z-t.d/2+1,w,h);e.style.display=show?'flex':'none'})};
+// 동 이름표: 블록을 가리지 않게 블록 위쪽(뒤쪽) 가장자리 바깥에 작게 붙이고, 상태 숫자도 이름표 안에 같이 표시
+const TLAB={};labels.forEach(l=>{if(l.kind!=='team')return;const t=TM[l.team];const DOWN=['t1','iqc','inj','trf'];if(t.w<3.5||/마당/.test(t.n)||DOWN.includes(t.id)){l.y=yOf(l.team);l.z=t.z+t.d/2+1.2}else{l.y=yOf(l.team)+1.6;l.z=t.z-t.d/2-1.2;l.e.classList.add('cxup')}l.e.classList.add('cxtm');TLAB[l.team]=l});
+function paintB(){Object.entries(TLAB).forEach(([id,l])=>{const t=TM[id],s=st(id);l.e.innerHTML=esc(t.n)+(s?`${s.s?`<i class="r" title="미조치">${s.s}</i>`:''}${s.h?`<i class="o" title="진행중 사건">${s.h}</i>`:''}${s.pl?`<i class="g" title="오늘 TBM 참석/계획">${s.att}/${s.pl}</i>`:''}`:'')})}
 // 기록 서랍
 const dr=document.createElement('aside');dr.id='cxd';dr.hidden=true;document.body.appendChild(dr);
 const tg=document.createElement('button');tg.id='cxt';tg.type='button';tg.hidden=true;document.body.appendChild(tg);
@@ -778,7 +780,7 @@ function recs(d){const R0=[];
 async function load(id){cur=id;kf='all';kpage=60;draw();if(DET[id])return;
  try{if(TEAM[id]){const [a,b]=await Promise.all([rpc('office_twin_detail',{p_team:TEAM[id]}),rpc('office_twin_extra',{p_team:TEAM[id]})]);DET[id]={...a,...b}}else if(ZONE[id])DET[id]=await rpc('office_twin_zone',{p_zone:ZONE[id]});else DET[id]={none:1}}catch(e){DET[id]={err:e.message}}if(cur===id)draw()}
 function draw(){const linked=cur&&(TEAM[cur]||ZONE[cur]);tg.hidden=!linked;dr.hidden=!(linked&&open);if(!linked)return;const d=DET[cur];const all=d&&!d.err?recs(d):[];
- tg.textContent=open?'기록 닫기':`이 동의 모든 기록${d?` ${all.length}건`:''}`;if(!open)return;
+ tg.textContent=open?'기록 닫기':`${TM[cur].n} 기록 보기${d?` (${all.length}건)`:''}`;if(!open)return;
  if(!d){dr.innerHTML='<p>불러오는 중…</p>';return}if(d.err){dr.innerHTML='<p>불러오지 못했습니다: '+esc(d.err)+'</p>';return}
  const L=kf==='all'?all:all.filter(r=>r.k===kf),cnt=k=>all.filter(r=>r.k===k).length,s=st(cur),ex=[];
  if(d.pallets)ex.push('등록 파레트 '+d.pallets.map(p=>`${p.vehicle} ${p.active}/${p.n}개`).join(', '));if(d.test_only)ex.push(`시험(TEST) 기록 ${d.test_only}건은 빼고 보여 줌`);
@@ -790,6 +792,7 @@ function draw(){const linked=cur&&(TEAM[cur]||ZONE[cur]);tg.hidden=!linked;dr.hi
  ${L.length>kpage?`<button type="button" id="cxm">더 보기 (${L.length-kpage}건 남음)</button>`:''}
  <p class="cs"><a href="${URLS.hist}" target="_blank" rel="noopener">이력센터</a> · <a href="${URLS.safety}" target="_blank" rel="noopener">안전앱</a> · 칸반 올리기는 현황판에서</p>`}
 dr.addEventListener('click',e=>{const t=e.target;if(t.dataset.kf){kf=t.dataset.kf;kpage=60;draw()}else if(t.id==='cxm'){kpage+=60;draw()}});
+try{const hb=document.createElement('a');hb.href='./';hb.className='cxhome';hb.textContent='← 현황판';gtabs.parentNode.insertBefore(hb,gtabs)}catch(e){}
 const _ft=focusTeam;focusTeam=function(id){_ft(id);load(id)};
 async function hs(){try{HS=await rpc('office_home_status');paintB()}catch(e){}}
 hs();setInterval(()=>{if(!document.hidden)hs()},60000);

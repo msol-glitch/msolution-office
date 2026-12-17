@@ -193,7 +193,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
  <a href="#home" data-v="home" title="홈" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></a>
  <a href="#board" data-v="board" title="칸반" aria-label="칸반"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></a>
  <a href="#tools" data-v="tools" title="유틸" aria-label="유틸"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></a>
- <a href="#factory" data-v="factory" title="공장" aria-label="공장"><svg viewBox="0 0 24 24"><path d="M3 20V10l6 3V10l6 3V6h6v14z"/></svg></a>
+ <a href="center.html#prod" data-v="factory" title="공장 트윈" aria-label="공장 트윈"><svg viewBox="0 0 24 24"><path d="M3 20V10l6 3V10l6 3V6h6v14z"/></svg></a>
  <div class="sp"></div>
  <a href="office.html" title="메모·의뢰서·문서 (기존 오피스)" aria-label="기존 오피스"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></a>
 </aside>
@@ -218,7 +218,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
   <div class="w ev"><h3><span class="k">CALENDAR</span>일정<span class="r">나만 보임</span></h3><ul id="evl"></ul><form class="row" id="evf" style="flex-wrap:wrap"><input id="evd" type="date" aria-label="날짜" style="flex:0 1 150px"><input id="evt" maxlength="200" placeholder="일정 (예: 정기감사)" aria-label="일정 내용"><button aria-label="일정 추가">＋</button></form></div>
   <div class="w wx" id="wx"><h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo</span></h3><p>불러오는 중…</p></div>
   <div class="w"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
-  <div class="w"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="#factory">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
+  <div class="w"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="center.html#prod">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
  </div>
 </section>
 
@@ -256,7 +256,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.4'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.5'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -428,13 +428,14 @@ $('da').onchange=dcalc;$('db').onchange=dcalc;
 // ── 화면 전환·그리기 ──
 function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools','factory'].includes(v))v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory')twinOpen()}
+ document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}}
 addEventListener('hashchange',route);
 function render(){if(!D)return;top();fillLines();strip();wait();todo();notes();mx();ev();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
 
 // 공장 화면 = 데이터종합센터 실측판(center.html). 이전 상세 트윈(평면 v55)은 twin.html로 그대로 둠
-function twinGo(zid){const f=$('twf'),u='center.html'+(zid?'#z='+zid:'');if(location.hash!=='#factory')location.hash='factory';if(!f.getAttribute('src'))f.setAttribute('src',u);else if(zid)f.contentWindow.location.hash='z='+zid}
-function twinOpen(){const f=$('twf');if(f&&!f.getAttribute('src'))f.setAttribute('src','center.html')}
+// 공장 트윈은 현황판 안 작은 창이 아니라 바로 큰 화면(center.html)으로 엶
+function twinGo(zid){location.href='center.html#'+(zid?'z='+zid:'prod')}
+function twinOpen(){location.href='center.html#prod'}
 function twinUpdate(){}
 // ── 시작 ──
 route();
