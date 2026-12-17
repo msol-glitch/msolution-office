@@ -259,7 +259,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.1'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.2'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -431,7 +431,7 @@ async function twinOpen(){if(!D||!BLD.length)return;if(TW){TW.resize();TW.draw()
   m.position.set(b.x,h/2,b.z);m.userData.b=b;sc.add(m);meshes.push(m);
   const e=new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry),new THREE.LineBasicMaterial({color:0x5d636e}));e.position.copy(m.position);sc.add(e);
   const lb=document.createElement('div');lb.className='lb'+(b.g?' g':'');lb.dataset.id=b.id;st.appendChild(lb);lb.onclick=()=>selectBlock(b);labels.push({el:lb,b,h})}
- let th=-0.6,ph=0.95,rad=span*1.05,tx=cx,tz=cz;
+ const fit=()=>{const a=st.clientWidth/Math.max(1,st.clientHeight);return span*(a<1.2?1.25/Math.max(.45,a):1.05)};let th=-0.6,ph=0.95,rad=fit(),tx=cx,tz=cz;
  const place=()=>{cam.position.set(tx+rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph),tz+rad*Math.sin(ph)*Math.cos(th));cam.lookAt(tx,0,tz)};
  const resize=()=>{const w=st.clientWidth,h=st.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()};
  const v=new THREE.Vector3();
@@ -444,13 +444,13 @@ async function twinOpen(){if(!D||!BLD.length)return;if(TW){TW.resize();TW.draw()
  const P=new Map();let moved=0,downAt=null;
  R.domElement.addEventListener('pointerdown',e=>{R.domElement.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button});moved=0;downAt={x:e.clientX,y:e.clientY}});
  R.domElement.addEventListener('pointermove',e=>{const q=P.get(e.pointerId);if(!q)return;const dx=e.clientX-q.x,dy=e.clientY-q.y;
-  if(P.size===2){const [a,c]=[...P.values()];const d0=Math.hypot(a.x-c.x,a.y-c.y);q.x=e.clientX;q.y=e.clientY;const [a2,c2]=[...P.values()];const d1=Math.hypot(a2.x-c2.x,a2.y-c2.y);rad=Math.min(span*2.5,Math.max(12,rad*d0/(d1||d0)));draw();moved=9;return}
+  if(P.size===2){const [a,c]=[...P.values()];const d0=Math.hypot(a.x-c.x,a.y-c.y);q.x=e.clientX;q.y=e.clientY;const [a2,c2]=[...P.values()];const d1=Math.hypot(a2.x-c2.x,a2.y-c2.y);rad=Math.min(span*4,Math.max(12,rad*d0/(d1||d0)));draw();moved=9;return}
   q.x=e.clientX;q.y=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
   if(q.b===2||e.shiftKey){const k=rad/600;tx-=(dx*Math.cos(th)+dy*Math.sin(th))*k;tz-=(-dx*Math.sin(th)+dy*Math.cos(th))*k}else{th-=dx*0.006;ph=Math.min(1.45,Math.max(0.05,ph-dy*0.006))}draw()});
  const up=e=>{P.delete(e.pointerId);if(moved<6&&downAt&&e.type==='pointerup'){const r=R.domElement.getBoundingClientRect(),m=new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),rc=new THREE.Raycaster();rc.setFromCamera(m,cam);const hit=rc.intersectObjects(meshes)[0];if(hit)selectBlock(hit.object.userData.b)}downAt=null};
  R.domElement.addEventListener('pointerup',up);R.domElement.addEventListener('pointercancel',up);R.domElement.addEventListener('contextmenu',e=>e.preventDefault());
- R.domElement.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(span*2.5,Math.max(12,rad*(1+Math.sign(e.deltaY)*0.1)));draw()},{passive:false});
- $('vTop').onclick=()=>{ph=0.05;draw()};$('vIso').onclick=()=>{ph=0.95;th=-0.6;draw()};$('vReset').onclick=()=>{th=-0.6;ph=0.95;rad=span*1.05;tx=cx;tz=cz;draw()};
+ R.domElement.addEventListener('wheel',e=>{e.preventDefault();rad=Math.min(span*4,Math.max(12,rad*(1+Math.sign(e.deltaY)*0.1)));draw()},{passive:false});
+ $('vTop').onclick=()=>{ph=0.05;draw()};$('vIso').onclick=()=>{ph=0.95;th=-0.6;draw()};$('vReset').onclick=()=>{th=-0.6;ph=0.95;rad=fit();tx=cx;tz=cz;draw()};
  new ResizeObserver(resize).observe(st);
  TW={resize,draw,paint};resize();paint()}catch(e){console.warn(e);twinFlat()}}
 function twinUpdate(){if(!TW&&$('v-factory').classList.contains('on'))twinOpen();if(TW)TW.paint();if(SEL&&$('v-factory').classList.contains('on'))detail(SEL,true)}
