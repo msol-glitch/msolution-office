@@ -256,7 +256,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.5'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.6'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -287,7 +287,9 @@ let refreshing=null;
 async function token(){if(!S||!S.access_token)throw new Error('LOGIN');
  if(Date.now()>S.expires_at-60000){refreshing=refreshing||fetch(CFG.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.refresh_token})}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error('LOGIN');setSession(j)}).finally(()=>refreshing=null);await refreshing}
  return S.access_token}
-async function rpc(fn,args){const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+// 서버 함수 중 인자 하나(p jsonb)로 받는 것은 {p:…}로 감싸서 보냄
+const P1=new Set(['office_home_save','office_board_save']);
+async function rpc(fn,args){if(P1.has(fn))args={p:args||{}};const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}
  if(r.status===401)throw new Error('LOGIN');
  if(!r.ok){const m=(j&&(j.message||j.error))||('요청 실패 '+r.status);if(/MFA_REQUIRED/.test(m))throw new Error('MFA');if(/Unauthorized|42501/.test(m)||j?.code==='42501')throw new Error('NOAUTH');throw new Error(m)}
