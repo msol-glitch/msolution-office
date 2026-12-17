@@ -184,6 +184,18 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#15171c;color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;display:flex;gap:10px;align-items:center;z-index:9;max-width:92vw}
 .toast button{min-height:32px;background:#ffe600;color:#111}
 .toast.err{background:#8a1f16}
+.ph{cursor:pointer}.ph.add{cursor:default}.ph .tg{position:absolute;top:10px;left:10px;font-size:10px;padding:1px 5px;border-radius:4px;background:#2b2a27cc;color:#fff}.ph.hist .tg{background:#8a4b12d9}
+.strip.over{outline:2px dashed #fff;outline-offset:-6px}
+#phd{border:0;border-radius:12px;padding:0;width:min(980px,96vw);max-height:92vh;background:#fbfaf6;color:#2b2a27}#phd::backdrop{background:rgba(0,0,0,.6)}
+#phd>div,#phd form{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);max-height:92vh}
+#phd .pv{background:#1e1f22;display:flex;flex-direction:column;min-height:300px}#phd .big{flex:1;display:grid;place-items:center;color:#ccc;overflow:hidden}#phd .big img{max-width:100%;max-height:82vh;object-fit:contain;display:block}
+#phd .th{display:flex;gap:6px;padding:8px;justify-content:center}#phd .th button{min-height:30px;width:34px;padding:0;background:#333;color:#fff;border:1px solid #555}
+#phd .info{padding:18px 18px 14px;overflow:auto}#phd h3{margin:0 0 6px;font-size:17px;line-height:1.4}#phd .ds{color:#6b665c;font-size:13px;margin:4px 0 10px}
+#phd dl{display:grid;grid-template-columns:62px 1fr;gap:6px 10px;margin:8px 0;font-size:14px}#phd dt{color:#8a857a}#phd dd{margin:0}
+#phd label{display:block;font-size:13px;color:#6b665c;margin:10px 0}#phd select,#phd textarea{display:block;width:100%;margin-top:4px;font:inherit;padding:8px;border:1px solid #cfc8b8;border-radius:6px;background:#fff;color:#2b2a27}
+#phd .lk{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}#phd .lk a{color:#8a4b12;font-weight:600}
+#phd .cl{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#fff;font-size:18px}
+@media (max-width:700px){#phd>div,#phd form{grid-template-columns:1fr}#phd .big img{max-height:50vh}}
 </style>
 </head>
 <body class="bg-sky">
@@ -256,7 +268,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.6'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.7'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -317,16 +329,49 @@ tick();setInterval(tick,15000);
 function top(){$('who').textContent=(D.me?.name||'')+'님';const syn=D.safety_synced,late=syn&&(Date.now()-new Date(syn))>3*3600e3;
  $('st').textContent=`갱신 ${hm(D.now)} · 안전 기록 동기화 ${syn?md(syn)+' '+hm(syn):'없음'}`;$('st').className='st'+(late?' bad':'');$('st').title=late?'안전통합 → Supabase 동기화가 3시간 넘게 멈춰 있습니다':''}
 
-// ── 사진 띠 (작은 사진만 DB에 저장) ──
 const shrink=(f,max,q)=>new Promise((r,j)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);r(c.toDataURL('image/jpeg',q))};im.onerror=()=>j(new Error('사진을 읽지 못했습니다'));im.src=URL.createObjectURL(f)});
-function strip(){const P=H('photo');let h='';
- for(let i=0;i<10;i++){const p=P[i];
-  if(p)h+=`<div class="ph"><div class="im" style="background-image:url(${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.meta?.src||'')?p.meta.src:''})"></div><div class="cap">${esc(p.body)}</div><button class="x" data-rm="${p.id}" aria-label="사진 빼기">×</button></div>`;
-  else if(i===P.length)h+=`<div class="ph"><div class="im"><label>＋<br>현장 사진<input type="file" accept="image/*" multiple hidden id="pf"></label></div><div class="cap">사진 올리기</div></div>`;
-  else h+='<div class="ph"><div class="im"></div><div class="cap"></div></div>'}
- $('strip').innerHTML=h;
- $('pf')?.addEventListener('change',async e=>{const fs=[...e.target.files].slice(0,10-P.length);for(const f of fs){try{await rpc('office_home_save',{kind:'photo',body:f.name.replace(/\.[^.]+$/,'').slice(0,20),meta:{src:await shrink(f,320,.72)}})}catch(x){fail(x);break}}await load()})}
-$('strip').addEventListener('click',e=>{const id=e.target.dataset.rm;if(!id)return;act('office_home_delete',{p_id:+id},'사진을 뺐습니다',()=>rpc('office_home_delete',{p_id:+id,p_restore:true}))});
+// ── 현장 사진 띠: 이력센터에 최근 올라온 사진은 자동으로, 카톡 등 사진은 붙여넣기(Ctrl+V)·끌어다 놓기로 ──
+// 원본 사진 파일은 Supabase 저장소(이력 = quality-evidence, 붙여넣은 사진 = center-photos/shot/)에 두고, 화면에선 로그인한 사람만 받아 봄
+let PHOTOS=[],phAt=0;const PB={};
+async function phURL(bucket,path){const k=bucket+'/'+path;if(PB[k])return PB[k];const r=await fetch(`${CFG.url}/storage/v1/object/authenticated/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,{headers:{apikey:CFG.key,Authorization:'Bearer '+await token()}});if(!r.ok)throw new Error('사진을 불러오지 못했습니다');return PB[k]=URL.createObjectURL(await r.blob())}
+async function phLoad(){if(Date.now()-phAt<120000)return;phAt=Date.now();try{PHOTOS=await rpc('office_home_photos',{p_days:14,p_limit:12})||[]}catch(e){PHOTOS=[]}strip()}
+function phList(){const a=(PHOTOS||[]).map(e=>({t:'hist',at:e.at,id:e.id,cap:(e.line||'')+' '+String(e.title||'').split('\n')[0],e,bucket:'quality-evidence',path:(e.paths||[])[0]}));
+ const b=(D?.home||[]).filter(i=>i.kind==='shot'&&i.meta?.path).map(i=>({t:'shot',at:i.at,id:i.id,cap:(i.meta.line?i.meta.line+' ':'')+i.body,i,bucket:'center-photos',path:i.meta.path}));
+ const c=H('photo').map(p=>({t:'old',at:p.at,id:p.id,cap:p.body,p,src:p.meta?.src}));
+ return b.concat(a,c).sort((x,y)=>new Date(y.at)-new Date(x.at)).slice(0,14)}
+function strip(){const L=phList();let h=`<div class="ph add" tabindex="0" title="카톡 사진을 복사해서 여기서 Ctrl+V, 또는 끌어다 놓기"><div class="im"><label>＋<br>사진 붙여넣기<br><small>Ctrl+V · 끌어놓기</small><input type="file" accept="image/*" hidden id="pf"></label></div><div class="cap">불량·현장 사진</div></div>`;
+ L.forEach((p,n)=>{h+=`<div class="ph ${p.t}" data-n="${n}" role="button" tabindex="0" aria-label="${esc(p.cap)} 크게 보기"><div class="im"${p.t==='old'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src||'')?` style="background-image:url(${p.src})"`:''}></div><span class="tg">${p.t==='hist'?'이력':'올림'}</span><div class="cap">${esc(p.cap)}</div></div>`});
+ if(!L.length)h+='<div class="ph"><div class="im"><small>최근 14일<br>사진 없음</small></div><div class="cap"></div></div>';
+ $('strip').innerHTML=h;$('strip')._L=L;
+ L.forEach((p,n)=>{if(!p.path)return;phURL(p.bucket,p.path).then(u=>{const el=$('strip').querySelector(`.ph[data-n="${n}"] .im`);if(el)el.style.backgroundImage=`url(${u})`}).catch(()=>{})});
+ $('pf')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)shotForm(f)})}
+$('strip').addEventListener('click',e=>{const c=e.target.closest('.ph[data-n]');if(c)phOpen($('strip')._L[+c.dataset.n])});
+$('strip').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=e.target.closest('.ph[data-n]');if(c)phOpen($('strip')._L[+c.dataset.n])});
+['dragenter','dragover'].forEach(ev=>$('strip').addEventListener(ev,e=>{e.preventDefault();$('strip').classList.add('over')}));
+['dragleave','drop'].forEach(ev=>$('strip').addEventListener(ev,e=>{e.preventDefault();$('strip').classList.remove('over');if(ev==='drop'){const f=[...(e.dataTransfer?.files||[])].find(f=>/^image\//.test(f.type));if(f)shotForm(f)}}));
+addEventListener('paste',e=>{if(location.hash&&location.hash!=='#home')return;if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;const it=[...(e.clipboardData?.items||[])].find(i=>/^image\//.test(i.type));if(!it)return;e.preventDefault();shotForm(it.getAsFile())});
+// 크게 보기: 사진과 그 사진의 기록 내용
+function dlg(html){let d=$('phd');if(!d){d=document.createElement('dialog');d.id='phd';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.dataset.close!=null)d.close()})}d.innerHTML=html;d.showModal();return d}
+function row(k,v){return v?`<dt>${k}</dt><dd>${esc(v)}</dd>`:''}
+async function phOpen(p){if(!p)return;const paths=p.t==='hist'?(p.e.paths||[]):p.path?[p.path]:[];
+ let body='';if(p.t==='hist'){const e=p.e;body=`<h3>${esc(String(e.title||'').split('\n')[0])}</h3><p class="ds">${esc(String(e.title||'').split('\n').slice(1).join(' '))}${e.descr?' '+esc(e.descr):''}</p><dl>${row('일시',md(e.occurred)+' '+hm(e.occurred))}${row('라인',[e.line,e.vehicle,e.proc,e.eqp].filter(Boolean).join(' · '))}${row('분류',[e.cat,e.four_m&&'4M '+e.four_m].filter(Boolean).join(' · '))}${row('증상',e.symptom)}${row('불량',[e.defect_type,e.qty!=null&&e.qty+'개'].filter(Boolean).join(' '))}${row('조치',e.action)}${row('결과',e.outcome)}${row('상태',e.status==='draft'?'검토 전':e.status)}${row('사건',e.case_id&&'#'+e.case_id)}</dl><p class="lk"><a href="${URLS.hist}" target="_blank" rel="noopener">이력센터에서 보기</a></p>`}
+ else if(p.t==='shot'){const i=p.i;body=`<h3>${esc(i.body)}</h3><dl>${row('라인',i.meta.line)}${row('올린 사람',i.by)}${row('올린 때',md(i.at)+' '+hm(i.at))}</dl><p class="lk"><button type="button" id="phk">칸반에 올리기</button> ${i.mine?'<button type="button" id="phx">사진 빼기</button>':''}</p>`}
+ else body=`<h3>${esc(p.cap)}</h3><p class="ds">예전 방식으로 올린 작은 사진입니다.</p><p class="lk"><button type="button" id="phx">사진 빼기</button></p>`;
+ const d=dlg(`<div class="pv"><div class="big" id="phb">${p.t==='old'?`<img src="${p.src}" alt="">`:'<span>불러오는 중…</span>'}</div>${paths.length>1?`<div class="th">${paths.map((x,k)=>`<button type="button" data-k="${k}">${k+1}</button>`).join('')}</div>`:''}</div><div class="info">${body}</div><button type="button" class="cl" data-close aria-label="닫기">×</button>`);
+ const show=k=>phURL(p.bucket,paths[k]).then(u=>{$('phb').innerHTML=`<img src="${u}" alt="">`}).catch(x=>{$('phb').textContent=x.message});
+ if(paths.length)show(0);d.querySelectorAll('.th button').forEach(b=>b.onclick=()=>show(+b.dataset.k));
+ const k=d.querySelector('#phk');if(k)k.onclick=()=>{d.close();act('office_board_save',{title:p.i.body.slice(0,300),col:'접수',who:D.me?.name||'',line:p.i.meta.line||'',due:'',src:'shot:'+p.i.id},'칸반 [접수]에 올렸습니다')};
+ const x=d.querySelector('#phx');if(x)x.onclick=()=>{d.close();act('office_home_delete',{p_id:+p.id},'사진을 뺐습니다',()=>rpc('office_home_delete',{p_id:+p.id,p_restore:true}))}}
+// 붙여넣은 사진 올리기: 사진 + 라인 + 내용(무엇이 문제인지)
+async function shotForm(f){if(!f||!/^image\//.test(f.type))return;const u=URL.createObjectURL(f);const lines=[...new Set(Object.keys(LINES()))].sort();
+ const d=dlg(`<form id="shf" class="shf"><div class="pv"><div class="big"><img src="${u}" alt=""></div></div><div class="info"><h3>현장 사진 올리기</h3><label>라인<select id="shl"><option value="">선택 안 함</option>${lines.map(l=>`<option>${esc(l)}</option>`).join('')}</select></label><label>내용 (무엇이 문제인지)<textarea id="sht" rows="4" maxlength="500" required placeholder="예: SP3k 글로브박스 스크래치 3개, 2라인 오전 발견"></textarea></label><p class="ds">대표·생관이 같이 봅니다. 사진은 회사 서버에만 저장됩니다.</p><p class="lk"><button type="submit" id="shs">올리기</button> <button type="button" data-close>취소</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button></form>`);
+ setTimeout(()=>$('sht').focus(),50);
+ $('shf').onsubmit=async e=>{e.preventDefault();const t=$('sht').value.trim();if(!t)return;$('shs').disabled=true;$('shs').textContent='올리는 중…';
+  try{const blob=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('사진 변환 실패')),'image/jpeg',.82)};im.onerror=()=>no(new Error('사진을 읽지 못했습니다'));im.src=u});const me=D.me?.id;const path=`shot/${me}/${Date.now()}.jpg`;
+   const r=await fetch(`${CFG.url}/storage/v1/object/center-photos/${path}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':'image/jpeg','x-upsert':'false'},body:blob});
+   if(!r.ok)throw new Error('사진 저장 실패 ('+r.status+')');
+   await rpc('office_home_save',{kind:'shot',body:t,meta:{path,line:$('shl').value}});d.close();URL.revokeObjectURL(u);await load();toast('현장 사진을 올렸습니다')}
+  catch(x){$('shs').disabled=false;$('shs').textContent='올리기';fail(x)}}}
 
 // ── 확인 대기 (안전·이력 원본에서 바로 읽음) ──
 function items(){
@@ -432,7 +477,7 @@ function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}}
 addEventListener('hashchange',route);
-function render(){if(!D)return;top();fillLines();strip();wait();todo();notes();mx();ev();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
+function render(){if(!D)return;top();fillLines();strip();phLoad();wait();todo();notes();mx();ev();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
 
 // 공장 화면 = 데이터종합센터 실측판(center.html). 이전 상세 트윈(평면 v55)은 twin.html로 그대로 둠
 // 공장 트윈은 현황판 안 작은 창이 아니라 바로 큰 화면(center.html)으로 엶
