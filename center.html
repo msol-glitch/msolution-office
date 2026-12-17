@@ -725,7 +725,7 @@ function render(){
   const fl=D.teams.filter(t=>t.flag).concat([]);
   panel.innerHTML=`<div class="ph"><h2>공장 전체</h2><small>실제 비율 배치 · 실측 전 · 사내용</small></div>`+
    sigLine(`<b>${esc(g)}</b> · 데이터 연결 전`)+
-   `<div class="list">${D.teams.filter(t=>t.kind!=='ground').map(t=>`<button data-team="${t.id}">${esc(t.n)}<small>약 ${t.w}×${t.d} m</small></button>`).join('')}</div>`+
+   `<div class="list">${D.teams.filter(t=>t.kind!=='ground'&&t.id!=='gap').map(t=>`<button data-team="${t.id}">${esc(t.n)}<small>약 ${t.w}×${t.d} m</small></button>`).join('')}</div>`+
    sec('현장 줄자 확인',`${CHECK.length}곳`,`<ol class="chk">${CHECK.map(c=>`<li><b>${esc(c[0])}</b> ${esc(c[1])}</li>`).join('')}</ol>`)+
    '<p class="foot">축척은 3팀 확정 치수(13.5×21 m)에 맞춤. 노란 선은 바닥 라인테이프, 칸은 그리지 않음.</p>'}
  if(EDIT)panel.innerHTML=editBlock()+panel.innerHTML;
