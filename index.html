@@ -292,15 +292,19 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
  #v-home .strip{flex:none;padding:0 4px 8px}
  #v-home .ph{width:86px;padding:5px 5px 18px}#v-home .ph .im{width:76px;height:58px;font-size:11px}#v-home .ph .cap{font-size:10px;bottom:3px}
  #v-home .hbar{position:absolute;right:24px;margin:0;z-index:2}
- #v-home .grid{flex:1;min-height:0;columns:auto;display:grid;grid-auto-flow:column dense;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:12px}
+ #v-home .grid{flex:1;min-height:0;columns:auto;display:grid;grid-auto-flow:column dense;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:12px}
  #v-home .grid>.w{margin:0;min-height:0;overflow:hidden;padding:12px 14px}
  #v-home .grid>.w.big{position:fixed;inset:6vh max(4vw,calc(50vw - 460px));z-index:30;overflow:auto;padding:18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
  #v-home .grid>.w[hidden]{display:none}
- #v-home .grid>[data-w=mine]{grid-row:span 3}
- #v-home .grid>[data-w=wait],#v-home .grid>[data-w=note],#v-home .grid>[data-w=mx],#v-home .grid>[data-w=factory]{grid-row:span 2}
+ #v-home .grid>[data-w=mine]{grid-row:span 6}
+ #v-home .grid>[data-w=pad],#v-home .grid>[data-w=mx]{grid-row:span 4}
+ #v-home .grid>[data-w=wait],#v-home .grid>[data-w=field]{grid-row:span 3}
+ #v-home .grid>[data-w=note],#v-home .grid>[data-w=focus],#v-home .grid>[data-w=wx],#v-home .grid>[data-w=link],#v-home .grid>[data-w=factory]{grid-row:span 2}
+ #v-home .grid>[data-w=factory]:not([hidden]){display:flex!important;flex-direction:column}#v-home .grid>[data-w=factory] svg{flex:1;min-height:0;height:100%!important}
+ #v-home .grid>[data-w=focus]:not([hidden]){display:flex!important;flex-direction:column;justify-content:center}#v-home .grid>[data-w=focus]>h3{margin-bottom:2px}
  #v-home .grid>.w.clip>.wmore{display:inline-flex;align-items:center;position:absolute;right:10px;bottom:8px;z-index:2;min-height:26px;padding:0 12px;font-size:12px;border-radius:13px;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.22)}
  #v-home .grid>.w.big>.wmore{display:inline-flex;position:sticky;float:right;top:0;z-index:2;min-height:28px;padding:0 12px;font-size:12px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
- #v-home .focus .tm{font-size:36px;margin:0}#v-home .focus .bt button{width:38px;height:38px}
+ #v-home .focus .tm{font-size:32px;margin:0}#v-home .focus .bt button{width:38px;height:38px}
 }
 </style>
 </head>
@@ -335,6 +339,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
   <div class="w" id="wField" data-w="field"></div>
   <div class="w focus" data-w="focus"><h3><span class="k">FOCUS</span>집중</h3><div class="tm" id="ft">25:00</div><div class="bt"><button class="go" id="fgo" aria-label="시작·멈춤">▶</button><button id="frs" aria-label="처음으로">↺</button></div></div>
   <div class="w note" data-w="note"><h3><span class="k">NOTE</span>쪽지<span class="r">함께 봄</span></h3><ul id="nl"></ul><form class="row" id="nf"><input id="ni" maxlength="300" placeholder="새 쪽지" aria-label="쪽지 내용"><button aria-label="쪽지 추가">＋</button></form></div>
+  <div class="w pad" id="wPad" data-w="pad"></div>
   <div class="w" data-w="mx"><h3><span class="k">MATRIX</span>업무 정리<span class="r">나만 보임 · 누르면 메뉴</span></h3><div class="mx" id="mx"></div></div>
   <div class="w wx" id="wx" data-w="wx"><h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo</span></h3><p>불러오는 중…</p></div>
   <div class="w" data-w="link"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
@@ -393,7 +398,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.6'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.7'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -597,16 +602,17 @@ async function shGet(path,name){try{const u=await phURL('office-share',path);con
 
 // ── 내 화면 꾸미기 · 내 일정/할 일 · 알림 친구 ──
 // 일정·할 일·업무정리·화면 배치(pref)는 만든 사람만 보임 (서버에서 created_by 로 걸러 줌)
-const WNAME={mine:'내 일정·할 일',wait:'확인 대기',field:'오늘 현장',focus:'집중 타이머',note:'쪽지',mx:'업무 정리',wx:'날씨',link:'바로가기',factory:'공장'};
-const WDEF=['mine','wait','field','note','focus','mx','wx','link','factory'];
+const WNAME={mine:'내 일정·할 일',wait:'확인 대기',field:'오늘 현장',focus:'집중 타이머',note:'쪽지',pad:'낙서장',mx:'업무 정리',wx:'날씨',link:'바로가기',factory:'공장'};
+const WDEF=['mine','note','pad','mx','focus','wait','field','wx','link','factory'];
+const LV=2;// 배치 판. 2판(12/18 대표 지정 배치)보다 먼저 저장한 순서는 쓰지 않음 (숨긴 칸은 그대로)
 let EDIT=false;
 const myPref=()=>(D?.home||[]).find(i=>i.kind==='pref'&&i.mine);
-function layout(){const p=myPref()?.meta||{},ord=(p.order||[]).filter(k=>WNAME[k]),hid=new Set(p.hidden||[]);return{order:ord.concat(WDEF.filter(k=>!ord.includes(k))),hidden:hid}}
+function layout(){const p=myPref()?.meta||{},ord=(p.lv===LV?p.order||[]:[]).filter(k=>WNAME[k]),hid=new Set(p.hidden||[]);return{order:ord.concat(WDEF.filter(k=>!ord.includes(k))),hidden:hid}}
 function applyLayout(){const g=document.querySelector('#v-home .grid');if(!g)return;const L=layout();
  L.order.forEach(k=>{const w=g.querySelector(`[data-w="${k}"]`);if(w){g.appendChild(w);w.hidden=!EDIT&&L.hidden.has(k);w.classList.toggle('off',L.hidden.has(k));
   let b=w.querySelector(':scope>.wed');if(EDIT){if(!b){b=document.createElement('div');b.className='wed';w.prepend(b)}b.innerHTML=`<b>${WNAME[k]}</b><button type="button" data-mv="${k}" data-d="-1" aria-label="앞으로">◀</button><button type="button" data-mv="${k}" data-d="1" aria-label="뒤로">▶</button><button type="button" data-hd="${k}">${L.hidden.has(k)?'보이기':'숨기기'}</button>`}else if(b)b.remove()}});
  $('wedit').textContent=EDIT?'꾸미기 끝':'내 화면 꾸미기'}
-function saveLayout(L){return savePrefMeta({order:L.order,hidden:[...L.hidden]})}
+function saveLayout(L){return savePrefMeta({order:L.order,hidden:[...L.hidden],lv:LV})}
 async function savePrefMeta(patch){const p=myPref(),meta={...(p?.meta||{}),...patch};
  try{if(p){await rpc('office_home_save',{id:p.id,meta});p.meta=meta}else{const r=await rpc('office_home_save',{kind:'pref',body:'화면 배치',meta});(D.home=D.home||[]).push({id:r.id,kind:'pref',meta,mine:true})}applyLayout()}catch(e){fail(e)}}
 document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const t=e.target;if(t.dataset.mv){const L=layout(),i=L.order.indexOf(t.dataset.mv),j=i+(+t.dataset.d);if(j<0||j>=L.order.length)return;[L.order[i],L.order[j]]=[L.order[j],L.order[i]];saveLayout(L)}
@@ -832,7 +838,11 @@ function bigHome(w){document.querySelectorAll('#v-home .grid>.w.big').forEach(x=
 document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const b=e.target.closest('.wmore');if(b)bigHome(b.parentElement)});
 $('wbk')?.addEventListener('click',()=>bigHome(null));addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wbk').hidden)bigHome(null)});
 addEventListener('resize',fitHome);addEventListener('hashchange',()=>setTimeout(fitHome,0));
-function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(curBg());stockW();badges();fitHome()}
+// 낙서장(pad.js) 연결: 내 정보, 내 설정 읽기·저장, 할 일 넣기, 공용방 작성칸에 글·파일 채우기(올리기는 본인이 누름)
+window.MSOL={me:()=>D?.me||{},prefMeta:()=>myPref()?.meta||{},savePrefMeta:p=>savePrefMeta(p),toast:(m,e)=>toast(m,null,e),
+ todo:t=>act('office_home_save',{kind:'todo',body:String(t).slice(0,300)},'내 할 일에 넣었습니다'),
+ share:async(text,files)=>{location.hash='share';await new Promise(r=>setTimeout(r,60));if(files&&files.length)await shAdd(files);if(text){const b=$('shb');b.value=(b.value?b.value+'\n':'')+String(text).slice(0,4000);shQueue()}toast('공유함 작성칸에 넣었습니다. 방을 고르고 공유하기를 누르세요')}};
+function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(curBg());stockW();badges();window.MSOL_PAD?.sync();fitHome()}
 
 // 공장 화면 = 데이터종합센터 실측판(center.html). 이전 상세 트윈(평면 v55)은 twin.html로 그대로 둠
 // 공장 트윈은 현황판 안 작은 창이 아니라 바로 큰 화면(center.html)으로 엶
@@ -846,5 +856,6 @@ setTimeout(verChk,30000);setInterval(()=>{if(!document.hidden)verChk()},10*60000
 if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},CFG.refreshSec*1000);setInterval(weather,30*60000);addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
 }
 </script>
+<script src="pad.js?v=2.7"></script>
 </body>
 </html>
