@@ -208,6 +208,23 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 .shf{display:flex;flex-wrap:wrap;gap:8px}.shi{padding:0;border:0;background:#eee;border-radius:8px;overflow:hidden;width:160px;height:120px;min-height:0}.shi img{width:100%;height:100%;object-fit:cover;display:block}
 .shd{display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line,#ccc);background:transparent;max-width:320px;min-height:0}
 .shd b{font-size:11px;background:#5a5650;color:#fff;border-radius:4px;padding:3px 5px}.shd span{font-size:13px;overflow:hidden;text-overflow:ellipsis}.shd small{display:block;opacity:.65;font-size:11px}
+.hbar{display:flex;justify-content:flex-end;margin:-4px 0 8px}.hbar button{font-size:12px;min-height:30px;padding:0 12px;border-radius:15px}
+.w{position:relative}.w.off{opacity:.45}.wed{display:flex;gap:6px;align-items:center;margin:-4px 0 8px;padding:6px 8px;border-radius:10px;background:rgba(0,0,0,.06);font-size:12px}.wed b{flex:1}.wed button{min-height:26px;padding:0 8px;font-size:12px}
+.mine ul{list-style:none;margin:0;padding:0}.mine li{display:grid;grid-template-columns:auto auto 1fr;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid rgba(0,0,0,.06);font-size:14px}.mine li:first-child{border-top:0}
+.mine .kk{font-size:11px;padding:1px 6px;border-radius:6px;color:#fff;background:#6b665c}.mine .kk.e{background:#3f7d4e}.mine .kk.t{background:#8a4b12}.mine li b{font-size:13px;white-space:nowrap}
+.mine li.soon{background:#fff4d6;border-radius:8px;padding:7px 6px}.mine li.over b{color:#c0392b}.mine li.em{display:block;color:var(--sub);font-size:13px}
+.due{color:var(--sub)}.shm{min-height:0;padding:3px 8px;font-size:12px}
+#buddy{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;align-items:flex-end;gap:4px}
+#buddy .bdc{width:96px;height:96px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
+#buddy .bdb{background:#fff;color:#2b2a27;border-radius:16px;padding:10px 12px;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px;margin-bottom:60px;position:relative}
+#buddy .bdb::after{content:"";position:absolute;right:-8px;bottom:16px;border:8px solid transparent;border-left-color:#fff}
+#buddy .bdb p{margin:2px 0}#buddy .mo{font-size:12px;color:#6b665c}#buddy .bdk{display:flex;gap:6px;justify-content:flex-end;margin-top:8px}#buddy .bdk button{min-height:28px;padding:0 10px;font-size:12px}
+#buddy.pop .bdc{animation:bdhop .9s ease 3}#buddy .wing{transform-origin:24px 84px;animation:bdwave 1.2s ease-in-out infinite}
+@keyframes bdhop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}60%{transform:translateY(0)}75%{transform:translateY(-5px)}}
+@keyframes bdwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
+@media (prefers-reduced-motion:reduce){#buddy .bdc,#buddy .wing{animation:none!important}}
+#phd .tmf{display:block}#phd .tmf input{display:block;width:100%;margin-top:4px;font:inherit;padding:8px;border:1px solid #cfc8b8;border-radius:6px;background:#fff;color:#2b2a27}
+#tdi{flex:1 1 100%}#tdd{flex:1 1 auto}
 </style>
 </head>
 <body class="bg-sky">
@@ -233,17 +250,19 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 <main>
 <section class="view" id="v-home" aria-label="홈">
  <div class="strip" id="strip"></div>
+ <div class="hbar"><button type="button" id="wedit">내 화면 꾸미기</button></div>
  <div class="grid">
-  <div class="w" id="wWait"></div>
-  <div class="w" id="wField"></div>
-  <div class="w todo"><h3><span class="k">TODO</span>할 일<span class="r" id="tdn"></span></h3><ul id="tdl"></ul><form class="row" id="tdf"><input id="tdi" maxlength="300" placeholder="할 일을 적으세요 (나만 보임)" aria-label="할 일"><button aria-label="할 일 추가">＋</button></form></div>
-  <div class="w focus"><h3><span class="k">FOCUS</span>집중</h3><div class="tm" id="ft">25:00</div><div class="bt"><button class="go" id="fgo" aria-label="시작·멈춤">▶</button><button id="frs" aria-label="처음으로">↺</button></div></div>
-  <div class="w note"><h3><span class="k">NOTE</span>쪽지<span class="r">함께 봄</span></h3><ul id="nl"></ul><form class="row" id="nf"><input id="ni" maxlength="300" placeholder="새 쪽지" aria-label="쪽지 내용"><button aria-label="쪽지 추가">＋</button></form></div>
-  <div class="w"><h3><span class="k">MATRIX</span>업무 정리<span class="r">나만 보임 · 누르면 지움</span></h3><div class="mx" id="mx"></div></div>
-  <div class="w ev"><h3><span class="k">CALENDAR</span>일정<span class="r">나만 보임</span></h3><ul id="evl"></ul><form class="row" id="evf" style="flex-wrap:wrap"><input id="evd" type="date" aria-label="날짜" style="flex:0 1 150px"><input id="evt" maxlength="200" placeholder="일정 (예: 정기감사)" aria-label="일정 내용"><button aria-label="일정 추가">＋</button></form></div>
-  <div class="w wx" id="wx"><h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo</span></h3><p>불러오는 중…</p></div>
-  <div class="w"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
-  <div class="w"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="center.html#prod">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
+  <div class="w mine" data-w="mine"><h3><span class="k">MY</span>내 일정·할 일<span class="r" id="mnn">나만 보임</span></h3><ul id="mnl"></ul></div>
+  <div class="w" id="wWait" data-w="wait"></div>
+  <div class="w" id="wField" data-w="field"></div>
+  <div class="w todo" data-w="todo"><h3><span class="k">TODO</span>할 일<span class="r" id="tdn"></span></h3><ul id="tdl"></ul><form class="row" id="tdf" style="flex-wrap:wrap"><input id="tdi" maxlength="300" placeholder="할 일을 적으세요 (나만 보임)" aria-label="할 일"><input id="tdd" type="datetime-local" aria-label="기한 (없어도 됨)" title="기한 (없어도 됨)" style="flex:0 1 190px"><button aria-label="할 일 추가">＋</button></form></div>
+  <div class="w focus" data-w="focus"><h3><span class="k">FOCUS</span>집중</h3><div class="tm" id="ft">25:00</div><div class="bt"><button class="go" id="fgo" aria-label="시작·멈춤">▶</button><button id="frs" aria-label="처음으로">↺</button></div></div>
+  <div class="w note" data-w="note"><h3><span class="k">NOTE</span>쪽지<span class="r">함께 봄</span></h3><ul id="nl"></ul><form class="row" id="nf"><input id="ni" maxlength="300" placeholder="새 쪽지" aria-label="쪽지 내용"><button aria-label="쪽지 추가">＋</button></form></div>
+  <div class="w" data-w="mx"><h3><span class="k">MATRIX</span>업무 정리<span class="r">나만 보임 · 누르면 지움</span></h3><div class="mx" id="mx"></div></div>
+  <div class="w ev" data-w="ev"><h3><span class="k">CALENDAR</span>일정<span class="r">나만 보임</span></h3><ul id="evl"></ul><form class="row" id="evf" style="flex-wrap:wrap"><input id="evd" type="date" aria-label="날짜" style="flex:0 1 150px"><input id="evh" type="time" aria-label="시각 (없어도 됨)" title="시각 (없어도 됨)" style="flex:0 1 110px"><input id="evt" maxlength="200" placeholder="일정 (예: 정기감사)" aria-label="일정 내용"><button aria-label="일정 추가">＋</button></form></div>
+  <div class="w wx" id="wx" data-w="wx"><h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo</span></h3><p>불러오는 중…</p></div>
+  <div class="w" data-w="link"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
+  <div class="w" data-w="factory"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="center.html#prod">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
  </div>
 </section>
 
@@ -287,11 +306,13 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 <div class="gate" id="gate" hidden><div class="w"><h2 style="margin:0 0 8px">엠솔루션 현황판</h2><p id="gmsg" style="margin:0;color:var(--sub)">오피스 계정으로 로그인해야 볼 수 있습니다.</p><a class="btn" href="office.html?next=home">로그인하러 가기</a></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<div id="buddy" hidden role="status" aria-live="polite"><div class="bdb"><div id="bdt"></div><div class="bdk"><button type="button" id="bdsn">10분 뒤</button><button type="button" id="bdok">알겠어요</button></div></div>
+<svg class="bdc" viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.15)"/><ellipse cx="60" cy="74" rx="38" ry="36" fill="#ffd84d"/><ellipse cx="60" cy="86" rx="24" ry="18" fill="#ffe89a"/><path d="M24 52a36 30 0 0 1 72 0z" fill="#f28a1e"/><rect x="18" y="49" width="84" height="8" rx="4" fill="#e0731a"/><rect x="55" y="26" width="10" height="24" rx="4" fill="#ffb04a"/><circle cx="46" cy="70" r="5" fill="#2b2a27"/><circle cx="74" cy="70" r="5" fill="#2b2a27"/><circle cx="47.5" cy="68.5" r="1.6" fill="#fff"/><circle cx="75.5" cy="68.5" r="1.6" fill="#fff"/><path d="M54 79l6 6 6-6z" fill="#f28a1e"/><circle cx="38" cy="81" r="5" fill="#ffb3a7" opacity=".8"/><circle cx="82" cy="81" r="5" fill="#ffb3a7" opacity=".8"/><path d="M24 84q-10 2-12-6" stroke="#f2c230" stroke-width="7" fill="none" stroke-linecap="round" class="wing"/></svg></div>
 <script>
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.8'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.9'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -405,7 +426,7 @@ async function shLoad(force){if(!force&&Date.now()-shAt<30000)return;shAt=Date.n
 function shRender(){const box=$('shl2');if(!box)return;const q=($('shs2').value||'').trim().toLowerCase();
  const L=(SH.items||[]).filter(i=>!q||(i.body+' '+(i.line||'')+' '+i.by+' '+(i.files||[]).map(f=>f.name).join(' ')).toLowerCase().includes(q));
  $('shu').textContent=`저장 공간 ${fsz(SH.used||0)} / 1GB (무료 한도)`;$('shu').className='shu'+((SH.used||0)>SHCAP*.8?' bad':'');
- box.innerHTML=L.map(i=>`<article class="sh" data-id="${i.id}"><header><b>${esc(i.by||'')}</b><span>${md(i.at)} ${hm(i.at)}${i.line?' · '+esc(i.line):''}</span>${i.mine?`<button type="button" class="shx" data-del="${i.id}" aria-label="공유 내리기">내리기</button>`:''}</header>
+ box.innerHTML=L.map(i=>`<article class="sh" data-id="${i.id}"><header><b>${esc(i.by||'')}</b><span>${md(i.at)} ${hm(i.at)}${i.line?' · '+esc(i.line):''}</span><button type="button" class="shm" data-to="${i.id}">내 일정·할 일에</button>${i.mine?`<button type="button" class="shx" data-del="${i.id}" aria-label="공유 내리기">내리기</button>`:''}</header>
   ${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}
   <div class="shf">${(i.files||[]).map((f,k)=>isImg(f)?`<button type="button" class="shi" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><img alt="${esc(f.name)}" data-src="${esc(f.path)}"></button>`:`<button type="button" class="shd" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><b>${esc((f.name.split('.').pop()||'').toUpperCase().slice(0,4))}</b><span>${esc(f.name)}<small>${fsz(f.size||0)} · 받기</small></span></button>`).join('')}</div></article>`).join('')||'<p class="empty">아직 공유한 것이 없습니다. 카톡·메일에서 사진이나 파일을 끌어다 놓아 보세요.</p>';
  box.querySelectorAll('img[data-src]').forEach(im=>phURL('office-share',im.dataset.src).then(u=>im.src=u).catch(()=>{im.alt='불러오지 못함'}))}
@@ -429,9 +450,59 @@ async function shGet(path,name){try{const u=await phURL('office-share',path);con
  const dz=$('shdz');['dragenter','dragover'].forEach(ev=>v.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
  ['dragleave','drop'].forEach(ev=>v.addEventListener(ev,e=>{e.preventDefault();if(ev==='dragleave'&&v.contains(e.relatedTarget))return;dz.classList.remove('over');if(ev==='drop')shAdd([...(e.dataTransfer?.files||[])])}));
  addEventListener('paste',e=>{if(location.hash!=='#share')return;const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile());if(!fs.length)return;e.preventDefault();shAdd(fs)});
- $('shl2').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const id=+d.dataset.del;act('office_share_delete',{p_id:id},'공유를 내렸습니다',()=>rpc('office_share_delete',{p_id:id,p_restore:true}).then(()=>shLoad(true))).then(()=>shLoad(true));return}
+ $('shl2').addEventListener('click',e=>{const tm=e.target.closest('[data-to]');if(tm){const it=(SH.items||[]).find(x=>x.id===+tm.dataset.to);if(it)toMine(it);return}const d=e.target.closest('[data-del]');if(d){const id=+d.dataset.del;act('office_share_delete',{p_id:id},'공유를 내렸습니다',()=>rpc('office_share_delete',{p_id:id,p_restore:true}).then(()=>shLoad(true))).then(()=>shLoad(true));return}
   const i=e.target.closest('.shi');if(i){phURL('office-share',i.dataset.p).then(u=>dlg(`<div><div class="pv"><div class="big"><img src="${u}" alt=""></div></div><div class="info"><h3>${esc(i.dataset.n)}</h3><p class="lk"><button type="button" id="shdl">내려받기</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button></div>`)).then(()=>{const b=$('shdl');if(b)b.onclick=()=>shGet(i.dataset.p,i.dataset.n)});return}
   const f=e.target.closest('.shd');if(f)shGet(f.dataset.p,f.dataset.n)})})();
+
+// ── 내 화면 꾸미기 · 내 일정/할 일 · 알림 친구 ──
+// 일정·할 일·업무정리·화면 배치(pref)는 만든 사람만 보임 (서버에서 created_by 로 걸러 줌)
+const WNAME={mine:'내 일정·할 일',wait:'확인 대기',field:'오늘 현장',todo:'할 일',focus:'집중 타이머',note:'쪽지',mx:'업무 정리',ev:'일정',wx:'날씨',link:'바로가기',factory:'공장'};
+const WDEF=['mine','wait','field','todo','ev','note','focus','mx','wx','link','factory'];
+let EDIT=false;
+const myPref=()=>(D?.home||[]).find(i=>i.kind==='pref'&&i.mine);
+function layout(){const p=myPref()?.meta||{},ord=(p.order||[]).filter(k=>WNAME[k]),hid=new Set(p.hidden||[]);return{order:ord.concat(WDEF.filter(k=>!ord.includes(k))),hidden:hid}}
+function applyLayout(){const g=document.querySelector('#v-home .grid');if(!g)return;const L=layout();
+ L.order.forEach(k=>{const w=g.querySelector(`[data-w="${k}"]`);if(w){g.appendChild(w);w.hidden=!EDIT&&L.hidden.has(k);w.classList.toggle('off',L.hidden.has(k));
+  let b=w.querySelector(':scope>.wed');if(EDIT){if(!b){b=document.createElement('div');b.className='wed';w.prepend(b)}b.innerHTML=`<b>${WNAME[k]}</b><button type="button" data-mv="${k}" data-d="-1" aria-label="앞으로">◀</button><button type="button" data-mv="${k}" data-d="1" aria-label="뒤로">▶</button><button type="button" data-hd="${k}">${L.hidden.has(k)?'보이기':'숨기기'}</button>`}else if(b)b.remove()}});
+ $('wedit').textContent=EDIT?'꾸미기 끝':'내 화면 꾸미기'}
+async function saveLayout(L){const p=myPref(),meta={order:L.order,hidden:[...L.hidden]};
+ try{if(p){await rpc('office_home_save',{id:p.id,meta});p.meta=meta}else{const r=await rpc('office_home_save',{kind:'pref',body:'화면 배치',meta});(D.home=D.home||[]).push({id:r.id,kind:'pref',meta,mine:true})}applyLayout()}catch(e){fail(e)}}
+document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const t=e.target;if(t.dataset.mv){const L=layout(),i=L.order.indexOf(t.dataset.mv),j=i+(+t.dataset.d);if(j<0||j>=L.order.length)return;[L.order[i],L.order[j]]=[L.order[j],L.order[i]];saveLayout(L)}
+ else if(t.dataset.hd){const L=layout(),k=t.dataset.hd;L.hidden.has(k)?L.hidden.delete(k):L.hidden.add(k);saveLayout(L)}});
+$('wedit')?.addEventListener('click',()=>{EDIT=!EDIT;applyLayout()});
+// 일정·할 일의 시각
+const evAt=x=>x.meta?.d?new Date(x.meta.d+'T'+(x.meta.t||'09:00')):null;
+const tdAt=x=>x.meta?.due?new Date(x.meta.due):null;
+function hmOf(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function when(d,hasT){const t0=new Date();t0.setHours(0,0,0,0);const n=Math.round((new Date(d).setHours(0,0,0,0)-t0)/864e5);const dd=n===0?'오늘':n===1?'내일':n===-1?'어제':md(ymd(d));return dd+(hasT?' '+hmOf(d):'')}
+function mine(){const now=Date.now(),lim=now+7*864e5;
+ const E=H('event').filter(x=>x.meta?.d&&x.meta.d>=today()).map(x=>({k:'일정',x,at:evAt(x),t:!!x.meta.t}));
+ const T=H('todo').filter(x=>!x.done).map(x=>({k:'할 일',x,at:tdAt(x),t:!!x.meta?.due}));
+ const L=E.concat(T.filter(o=>o.at)).filter(o=>o.at<=lim).sort((a,b)=>a.at-b.at),nodue=T.filter(o=>!o.at).length;
+ $('mnl').innerHTML=L.map(o=>{const m=(o.at-now)/6e4,soon=m>-60&&m<=60;return `<li class="${soon?'soon':''}${m<0&&o.k==='할 일'?' over':''}"><span class="kk ${o.k==='일정'?'e':'t'}">${o.k}</span><b>${when(o.at,o.t)}</b><span>${esc(o.x.body)}</span></li>`}).join('')||'<li class="em">7일 안에 잡힌 일정·할 일이 없습니다</li>';
+ $('mnn').textContent=`나만 보임 · 기한 없는 할 일 ${nodue}건`}
+// 알림 친구: 1시간 안에 다가온 일정·할 일을 알려 줌
+const NAG='msol-home-nag';let nagSeen={};try{nagSeen=JSON.parse(localStorage.getItem(NAG)||'{}')}catch(e){}
+function nag(){if(!D)return;const now=Date.now(),soon=[];
+ H('event').filter(x=>x.meta?.d===today()||x.meta?.d>today()).forEach(x=>{const a=evAt(x);if(!x.meta.t){if(x.meta.d===today())soon.push({id:'e'+x.id+'d',txt:`오늘 일정: ${x.body}`})}else{const m=(a-now)/6e4;if(m>-10&&m<=60)soon.push({id:'e'+x.id+x.meta.t,txt:m<=0?`지금이에요! ${x.body}`:`${Math.ceil(m)}분 뒤 ${x.body}`})}});
+ H('todo').filter(x=>!x.done&&x.meta?.due).forEach(x=>{const m=(tdAt(x)-now)/6e4;if(m<=60)soon.push({id:'t'+x.id+x.meta.due,txt:m<0?`기한 지났어요: ${x.body}`:`${Math.ceil(m)}분 남은 할 일: ${x.body}`})});
+ const L=soon.filter(s=>!(nagSeen[s.id]>now));const b=$('buddy');
+ if(!L.length){b.hidden=true;return}
+ $('bdt').innerHTML=L.slice(0,3).map(s=>`<p>${esc(s.txt)}</p>`).join('')+(L.length>3?`<p class="mo">외 ${L.length-3}건</p>`:'');b.dataset.ids=L.map(s=>s.id).join(',');
+ if(b.hidden){b.hidden=false;b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}}
+function nagSet(ms){const b=$('buddy'),until=ms?Date.now()+ms:Date.now()+864e5;(b.dataset.ids||'').split(',').forEach(id=>{if(id)nagSeen[id]=until});
+ for(const k in nagSeen)if(nagSeen[k]<Date.now()-864e5)delete nagSeen[k];try{localStorage.setItem(NAG,JSON.stringify(nagSeen))}catch(e){}b.hidden=true}
+$('bdok')?.addEventListener('click',()=>nagSet(0));$('bdsn')?.addEventListener('click',()=>nagSet(10*6e4));
+setInterval(nag,30000);
+// 공유함 → 내 일정·할 일로 가져오기
+function toMine(item){const first=String(item.body||'').split('\n')[0].slice(0,200)||((item.files||[])[0]?.name)||'공유함 항목';
+ const d=dlg(`<form id="tmf" class="tmf"><div class="info" style="grid-column:1/-1"><h3>내 일정·할 일에 넣기</h3><p class="ds">나만 보입니다. 공유한 사람에겐 보이지 않습니다.</p>
+  <label>무엇으로<select id="tmk"><option value="event">일정 (날짜·시각)</option><option value="todo">할 일 (기한)</option></select></label>
+  <label>내용<input id="tmt" maxlength="300" value="${esc(first)}"></label>
+  <label>날짜<input id="tmd" type="date" value="${today()}" required></label><label>시각 (비우면 하루 종일)<input id="tmh" type="time"></label>
+  <p class="lk"><button type="submit">넣기</button> <button type="button" data-close>취소</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button></form>`);
+ $('tmf').onsubmit=async e=>{e.preventDefault();const k=$('tmk').value,t=$('tmt').value.trim(),dd=$('tmd').value,hh=$('tmh').value;if(!t||!dd)return;
+  const meta=k==='event'?{d:dd,...(hh?{t:hh}:{}),from:'share:'+item.id}:{due:dd+'T'+(hh||'18:00'),from:'share:'+item.id};d.close();await act('office_home_save',{kind:k,body:t,meta},k==='event'?'내 일정에 넣었습니다':'내 할 일에 넣었습니다')}}
 
 // ── 확인 대기 (안전·이력 원본에서 바로 읽음) ──
 function items(){
@@ -454,8 +525,8 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-up]')?.dat
 
 // ── 할 일·쪽지·4칸·일정 (Supabase 저장) ──
 function todo(){const L=H('todo');$('tdn').textContent=L.filter(x=>!x.done).length+' 남음 · 모두 '+L.length;
- $('tdl').innerHTML=L.map(x=>`<li class="${x.done?'dn':''}"><input type="checkbox" data-td="${x.id}" ${x.done?'checked':''} aria-label="완료 표시"><span>${esc(x.body)}</span><button data-tx="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="background:none;color:var(--sub);font-size:13px">할 일이 없습니다</li>'}
-$('tdf').onsubmit=async e=>{e.preventDefault();const t=$('tdi').value.trim();if(!t)return;$('tdi').value='';await act('office_home_save',{kind:'todo',body:t})};
+ $('tdl').innerHTML=L.map(x=>`<li class="${x.done?'dn':''}"><input type="checkbox" data-td="${x.id}" ${x.done?'checked':''} aria-label="완료 표시"><span>${esc(x.body)}${x.meta?.due?` <small class="due">~${when(tdAt(x),1)}</small>`:''}</span><button data-tx="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="background:none;color:var(--sub);font-size:13px">할 일이 없습니다</li>'}
+$('tdf').onsubmit=async e=>{e.preventDefault();const t=$('tdi').value.trim();if(!t)return;const du=$('tdd').value;$('tdi').value='';$('tdd').value='';await act('office_home_save',{kind:'todo',body:t,...(du?{meta:{due:du}}:{})})};
 $('tdl').onclick=e=>{const a=e.target.dataset;if(a.td)act('office_home_save',{id:+a.td,done:e.target.checked});if(a.tx)act('office_home_delete',{p_id:+a.tx},'지웠습니다',()=>rpc('office_home_delete',{p_id:+a.tx,p_restore:true}))};
 function notes(){const L=H('note').slice().reverse();$('nl').innerHTML=L.map(x=>`<li><span class="tag">${esc(x.by)}</span><span>${esc(x.body)}</span><small>${md(x.at)}</small><button data-nx="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="color:var(--sub);font-size:13px;border:0">쪽지가 없습니다</li>'}
 $('nf').onsubmit=async e=>{e.preventDefault();const t=$('ni').value.trim();if(!t)return;$('ni').value='';await act('office_home_save',{kind:'note',body:t})};
@@ -463,9 +534,9 @@ $('nl').onclick=e=>{const i=e.target.dataset.nx;if(i)act('office_home_delete',{p
 function mx(){const L=H('mx');$('mx').innerHTML=QN.map((q,k)=>`<div class="q q${k}"><h4>${q}</h4>${L.filter(x=>(x.meta?.q|0)===k).map(x=>`<p data-mi="${x.id}">${esc(x.body)}</p>`).join('')}<form data-mf="${k}"><input maxlength="200" placeholder="＋ 추가" aria-label="${q}에 추가"></form></div>`).join('')}
 $('mx').addEventListener('submit',async e=>{e.preventDefault();const k=+e.target.dataset.mf,inp=e.target.querySelector('input'),t=inp.value.trim();if(!t)return;inp.value='';await act('office_home_save',{kind:'mx',body:t,meta:{q:k}});$('mx').querySelector(`[data-mf="${k}"] input`)?.focus()});
 $('mx').addEventListener('click',e=>{const p=e.target.closest('[data-mi]');if(p)act('office_home_delete',{p_id:+p.dataset.mi},'지웠습니다',()=>rpc('office_home_delete',{p_id:+p.dataset.mi,p_restore:true}))});
-function ev(){const L=H('event').filter(x=>(x.meta?.d||'')>=today()).sort((a,b)=>a.meta.d<b.meta.d?-1:1);
- $('evl').innerHTML=L.map(x=>`<li><b>${md(x.meta.d)}</b><span>${esc(x.body)}</span><button data-ex="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="background:none;color:var(--sub);font-size:13px">다가오는 일정이 없습니다</li>'}
-$('evf').onsubmit=async e=>{e.preventDefault();const d=$('evd').value,t=$('evt').value.trim();if(!d||!t)return;$('evt').value='';await act('office_home_save',{kind:'event',body:t,meta:{d}})};
+function ev(){const L=H('event').filter(x=>(x.meta?.d||'')>=today()).sort((a,b)=>(a.meta.d+(a.meta.t||''))<(b.meta.d+(b.meta.t||''))?-1:1);
+ $('evl').innerHTML=L.map(x=>`<li><b>${md(x.meta.d)}${x.meta.t?' '+x.meta.t:''}</b><span>${esc(x.body)}</span><button data-ex="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="background:none;color:var(--sub);font-size:13px">다가오는 일정이 없습니다</li>'}
+$('evf').onsubmit=async e=>{e.preventDefault();const d=$('evd').value,h=$('evh').value,t=$('evt').value.trim();if(!d||!t)return;$('evt').value='';$('evh').value='';await act('office_home_save',{kind:'event',body:t,meta:{d,...(h?{t:h}:{})}})};
 $('evl').onclick=e=>{const i=e.target.dataset.ex;if(i)act('office_home_delete',{p_id:+i},'지웠습니다',()=>rpc('office_home_delete',{p_id:+i,p_restore:true}))};
 
 // ── 집중 타이머 ──
@@ -537,7 +608,7 @@ function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}if(v==='share'){shLoad(true);const o=$('shln');if(o&&o.options.length<2)[...new Set(Object.keys(LINES()))].sort().forEach(l=>o.add(new Option(l,l)))}}
 addEventListener('hashchange',route);
-function render(){if(!D)return;top();fillLines();strip();phLoad();wait();todo();notes();mx();ev();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
+function render(){if(!D)return;top();fillLines();strip();phLoad();wait();todo();notes();mx();ev();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
 
 // 공장 화면 = 데이터종합센터 실측판(center.html). 이전 상세 트윈(평면 v55)은 twin.html로 그대로 둠
 // 공장 트윈은 현황판 안 작은 창이 아니라 바로 큰 화면(center.html)으로 엶
