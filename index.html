@@ -196,6 +196,18 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 #phd .lk{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}#phd .lk a{color:#8a4b12;font-weight:600}
 #phd .cl{position:absolute;top:8px;right:8px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:#fff;font-size:18px}
 @media (max-width:700px){#phd>div,#phd form{grid-template-columns:1fr}#phd .big img{max-height:50vh}}
+.shw{display:grid;gap:10px;margin-bottom:14px}.shw.over{outline:3px dashed var(--acc,#8a4b12);outline-offset:-4px}
+#shb{width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line,#ccc);resize:vertical}
+.shrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.shrow .hint{flex:1;min-width:200px;font-size:12px;opacity:.7}
+.shp{cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid var(--line,#ccc);font-size:13px}
+.shq{display:flex;flex-wrap:wrap;gap:6px}.qf{font-size:12px;padding:4px 8px;border-radius:14px;background:rgba(0,0,0,.06)}.qf button{min-height:0;padding:0 4px;border:0;background:none}
+.shu{font-size:12px;opacity:.75;margin-left:10px}.shu.bad{color:#c0392b;opacity:1;font-weight:700}
+.shsearch{width:100%;margin:0 0 10px;padding:9px 12px;border-radius:10px;border:1px solid var(--line,#ccc);font:inherit}
+.sh{background:var(--card,#fff);border-radius:14px;padding:12px 14px;margin-bottom:10px}.sh header{display:flex;gap:8px;align-items:baseline;font-size:13px}.sh header span{opacity:.65;flex:1}
+.sh p{margin:8px 0;line-height:1.55;white-space:normal}.shx{min-height:0;padding:3px 8px;font-size:12px}
+.shf{display:flex;flex-wrap:wrap;gap:8px}.shi{padding:0;border:0;background:#eee;border-radius:8px;overflow:hidden;width:160px;height:120px;min-height:0}.shi img{width:100%;height:100%;object-fit:cover;display:block}
+.shd{display:flex;gap:8px;align-items:center;text-align:left;padding:8px 10px;border-radius:8px;border:1px solid var(--line,#ccc);background:transparent;max-width:320px;min-height:0}
+.shd b{font-size:11px;background:#5a5650;color:#fff;border-radius:4px;padding:3px 5px}.shd span{font-size:13px;overflow:hidden;text-overflow:ellipsis}.shd small{display:block;opacity:.65;font-size:11px}
 </style>
 </head>
 <body class="bg-sky">
@@ -205,6 +217,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
  <a href="#home" data-v="home" title="홈" aria-label="홈"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/></svg></a>
  <a href="#board" data-v="board" title="칸반" aria-label="칸반"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg></a>
  <a href="#tools" data-v="tools" title="유틸" aria-label="유틸"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></a>
+ <a href="#share" data-v="share" title="공유함" aria-label="공유함"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v11H3z"/><path d="M12 17v-5M9.5 14.5 12 12l2.5 2.5"/></svg></a>
  <a href="center.html#prod" data-v="factory" title="공장 트윈" aria-label="공장 트윈"><svg viewBox="0 0 24 24"><path d="M3 20V10l6 3V10l6 3V6h6v14z"/></svg></a>
  <div class="sp"></div>
  <a href="office.html" title="메모·의뢰서·문서 (기존 오피스)" aria-label="기존 오피스"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></a>
@@ -241,6 +254,16 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
  <div class="kb" id="kb"></div>
 </section>
 
+<section class="view" id="v-share" aria-label="공유함">
+ <div class="bh"><h2>공유함</h2><span class="shu" id="shu"></span></div>
+ <div class="w shw" id="shdz">
+  <textarea id="shb" rows="3" maxlength="4000" placeholder="공유할 내용 (카톡·메일 내용을 붙여넣어도 됩니다)"></textarea>
+  <div class="shrow"><label class="shp">＋ 파일 고르기<input type="file" id="shpick" multiple hidden></label><span class="hint">카톡·메일의 사진·파일을 이 화면에 끌어다 놓거나, 스크린샷을 복사해 Ctrl+V</span><select id="shln" aria-label="라인"><option value="">라인 선택 안 함</option></select><button type="button" id="shgo" disabled>공유하기</button></div>
+  <div class="shq" id="shq"></div>
+ </div>
+ <input id="shs2" class="shsearch" placeholder="공유함 검색 (내용·파일 이름·올린 사람)" aria-label="공유함 검색">
+ <div id="shl2"></div>
+</section>
 <section class="view" id="v-tools" aria-label="유틸">
  <div class="bh"><h2>유틸</h2></div>
  <div class="tools">
@@ -268,7 +291,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.7'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.8'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -300,7 +323,7 @@ async function token(){if(!S||!S.access_token)throw new Error('LOGIN');
  if(Date.now()>S.expires_at-60000){refreshing=refreshing||fetch(CFG.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.refresh_token})}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error('LOGIN');setSession(j)}).finally(()=>refreshing=null);await refreshing}
  return S.access_token}
 // 서버 함수 중 인자 하나(p jsonb)로 받는 것은 {p:…}로 감싸서 보냄
-const P1=new Set(['office_home_save','office_board_save']);
+const P1=new Set(['office_home_save','office_board_save','office_share_save']);
 async function rpc(fn,args){if(P1.has(fn))args={p:args||{}};const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}
  if(r.status===401)throw new Error('LOGIN');
@@ -372,6 +395,43 @@ async function shotForm(f){if(!f||!/^image\//.test(f.type))return;const u=URL.cr
    if(!r.ok)throw new Error('사진 저장 실패 ('+r.status+')');
    await rpc('office_home_save',{kind:'shot',body:t,meta:{path,line:$('shl').value}});d.close();URL.revokeObjectURL(u);await load();toast('현장 사진을 올렸습니다')}
   catch(x){$('shs').disabled=false;$('shs').textContent='올리기';fail(x)}}}
+
+// ── 공유함: 내용·파일·스크린샷 공유 (공용폴더 대용 시범) ──
+// 끌어다 놓기·Ctrl+V·파일 고르기 → 메모와 함께 올리면 로그인한 사람 모두 바로 봄. 파일은 Supabase 저장소 office-share(비공개)에만 저장
+let SH={items:[],used:0},shQ=[],shAt=0;const SHLIM=52428800,SHCAP=1073741824;
+const fsz=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
+const isImg=f=>/^image\/(png|jpe?g|gif|webp)$/.test(f.type||'');
+async function shLoad(force){if(!force&&Date.now()-shAt<30000)return;shAt=Date.now();try{SH=await rpc('office_share_list',{p_limit:80})||SH;shRender()}catch(e){fail(e)}}
+function shRender(){const box=$('shl2');if(!box)return;const q=($('shs2').value||'').trim().toLowerCase();
+ const L=(SH.items||[]).filter(i=>!q||(i.body+' '+(i.line||'')+' '+i.by+' '+(i.files||[]).map(f=>f.name).join(' ')).toLowerCase().includes(q));
+ $('shu').textContent=`저장 공간 ${fsz(SH.used||0)} / 1GB (무료 한도)`;$('shu').className='shu'+((SH.used||0)>SHCAP*.8?' bad':'');
+ box.innerHTML=L.map(i=>`<article class="sh" data-id="${i.id}"><header><b>${esc(i.by||'')}</b><span>${md(i.at)} ${hm(i.at)}${i.line?' · '+esc(i.line):''}</span>${i.mine?`<button type="button" class="shx" data-del="${i.id}" aria-label="공유 내리기">내리기</button>`:''}</header>
+  ${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}
+  <div class="shf">${(i.files||[]).map((f,k)=>isImg(f)?`<button type="button" class="shi" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><img alt="${esc(f.name)}" data-src="${esc(f.path)}"></button>`:`<button type="button" class="shd" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><b>${esc((f.name.split('.').pop()||'').toUpperCase().slice(0,4))}</b><span>${esc(f.name)}<small>${fsz(f.size||0)} · 받기</small></span></button>`).join('')}</div></article>`).join('')||'<p class="empty">아직 공유한 것이 없습니다. 카톡·메일에서 사진이나 파일을 끌어다 놓아 보세요.</p>';
+ box.querySelectorAll('img[data-src]').forEach(im=>phURL('office-share',im.dataset.src).then(u=>im.src=u).catch(()=>{im.alt='불러오지 못함'}))}
+function shQueue(){const q=$('shq');q.innerHTML=shQ.map((f,k)=>`<span class="qf">${isImg(f)?'🖼':'📄'} ${esc(f.name)} <small>${fsz(f.size)}</small><button type="button" data-qk="${k}" aria-label="빼기">×</button></span>`).join('');$('shgo').disabled=!shQ.length&&!$('shb').value.trim()}
+function shAdd(files){for(const f of files){if(!f)continue;if(f.size>SHLIM){toast(`${f.name}: 50MB가 넘어 올릴 수 없습니다`);continue}if(shQ.length>=10){toast('한 번에 10개까지');break}
+  const n=f.name&&f.name!=='image.png'?f.name:`캡처_${new Date().toISOString().slice(0,19).replace(/[-:T]/g,'')}.${(f.type.split('/')[1]||'png').replace('jpeg','jpg')}`;
+  shQ.push(new File([f],n,{type:f.type||'application/octet-stream'}))}shQueue();$('shb').focus()}
+async function shSend(){const body=$('shb').value.trim();if(!body&&!shQ.length)return;const b=$('shgo');b.disabled=true;b.textContent='올리는 중…';
+ try{const me=D.me?.id,ts=Date.now(),files=[];
+  for(let k=0;k<shQ.length;k++){const f=shQ[k];const ext=((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin').slice(0,8);const path=`s/${me}/${ts}_${k}.${ext}`;
+   b.textContent=`올리는 중… ${k+1}/${shQ.length}`;
+   const r=await fetch(`${CFG.url}/storage/v1/object/office-share/${path}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});
+   if(!r.ok)throw new Error(`${f.name} 올리기 실패 (${r.status})`);files.push({path,name:f.name.slice(0,120),size:f.size,type:f.type||''})}
+  await rpc('office_share_save',{body,line:$('shln').value,files});shQ=[];$('shb').value='';shQueue();toast('공유했습니다');await shLoad(true)}
+ catch(e){fail(e)}finally{b.textContent='공유하기';b.disabled=!shQ.length&&!$('shb').value.trim()}}
+async function shGet(path,name){try{const u=await phURL('office-share',path);const a=document.createElement('a');a.href=u;a.download=name||'file';document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message)}}
+(function shInit(){const v=$('v-share');if(!v)return;
+ $('shpick').addEventListener('change',e=>{shAdd([...e.target.files]);e.target.value=''});
+ $('shb').addEventListener('input',shQueue);$('shgo').addEventListener('click',shSend);$('shs2').addEventListener('input',shRender);
+ $('shq').addEventListener('click',e=>{const k=e.target.dataset.qk;if(k!=null){shQ.splice(+k,1);shQueue()}});
+ const dz=$('shdz');['dragenter','dragover'].forEach(ev=>v.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
+ ['dragleave','drop'].forEach(ev=>v.addEventListener(ev,e=>{e.preventDefault();if(ev==='dragleave'&&v.contains(e.relatedTarget))return;dz.classList.remove('over');if(ev==='drop')shAdd([...(e.dataTransfer?.files||[])])}));
+ addEventListener('paste',e=>{if(location.hash!=='#share')return;const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile());if(!fs.length)return;e.preventDefault();shAdd(fs)});
+ $('shl2').addEventListener('click',e=>{const d=e.target.closest('[data-del]');if(d){const id=+d.dataset.del;act('office_share_delete',{p_id:id},'공유를 내렸습니다',()=>rpc('office_share_delete',{p_id:id,p_restore:true}).then(()=>shLoad(true))).then(()=>shLoad(true));return}
+  const i=e.target.closest('.shi');if(i){phURL('office-share',i.dataset.p).then(u=>dlg(`<div><div class="pv"><div class="big"><img src="${u}" alt=""></div></div><div class="info"><h3>${esc(i.dataset.n)}</h3><p class="lk"><button type="button" id="shdl">내려받기</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button></div>`)).then(()=>{const b=$('shdl');if(b)b.onclick=()=>shGet(i.dataset.p,i.dataset.n)});return}
+  const f=e.target.closest('.shd');if(f)shGet(f.dataset.p,f.dataset.n)})})();
 
 // ── 확인 대기 (안전·이력 원본에서 바로 읽음) ──
 function items(){
@@ -473,9 +533,9 @@ function dcalc(){const a=$('da').value,b=$('db').value;if(!a||!b){$('dout').text
 $('da').onchange=dcalc;$('db').onchange=dcalc;
 
 // ── 화면 전환·그리기 ──
-function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools','factory'].includes(v))v='home';
+function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools','factory','share'].includes(v))v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}}
+ document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}if(v==='share'){shLoad(true);const o=$('shln');if(o&&o.options.length<2)[...new Set(Object.keys(LINES()))].sort().forEach(l=>o.add(new Option(l,l)))}}
 addEventListener('hashchange',route);
 function render(){if(!D)return;top();fillLines();strip();phLoad();wait();todo();notes();mx();ev();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
 
