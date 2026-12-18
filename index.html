@@ -321,6 +321,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
  <a href="#tools" data-v="tools" title="유틸" aria-label="유틸"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg></a>
  <a href="#share" data-v="share" title="공유함" aria-label="공유함"><svg viewBox="0 0 24 24"><path d="M3 7h6l2 2h10v11H3z"/><path d="M12 17v-5M9.5 14.5 12 12l2.5 2.5"/></svg></a>
  <a href="center.html#prod" data-v="factory" title="공장 트윈" aria-label="공장 트윈"><svg viewBox="0 0 24 24"><path d="M3 20V10l6 3V10l6 3V6h6v14z"/></svg></a>
+ <a href="insight.html" id="insl" hidden title="M-INSIGHT 분석센터 (대표 전용)" aria-label="M-INSIGHT 분석센터"><svg viewBox="0 0 24 24"><path d="M4 20V4M4 20h16"/><path d="M8 16l3-4 3 2 5-6"/></svg></a>
  <div class="sp"></div>
  <a href="office.html" title="메모·의뢰서·문서 (기존 오피스)" aria-label="기존 오피스"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg></a>
 </aside>
@@ -470,7 +471,7 @@ function xmasDeco(){const r=(x,y,f)=>`<g transform="translate(${x} 0)"><path d="
 $('bgs').onchange=e=>{const v=e.target.value;if(v==='xmas'||v==='xmas0'){xmasOff(false);try{localStorage.setItem('msol-xmas-deco',v==='xmas'?'on':'off')}catch(_){}setBg(v);return}if(XMAS)xmasOff(true);pref.bg=v;savePref();setBg(v);savePrefMeta({bg:v})};
 function tick(){const d=new Date();$('ct').textContent=hm(d);$('cd').textContent=(d.getMonth()+1)+'.'+d.getDate()+' ('+'일월화수목금토'[d.getDay()]+')'}
 tick();setInterval(tick,15000);
-function top(){$('who').textContent=(D.me?.name||'')+'님';const syn=D.safety_synced,late=syn&&(Date.now()-new Date(syn))>3*3600e3;
+function top(){$('who').textContent=(D.me?.name||'')+'님';$('insl').hidden=D.me?.role!=='admin';const syn=D.safety_synced,late=syn&&(Date.now()-new Date(syn))>3*3600e3;
  $('st').textContent=`갱신 ${hm(D.now)} · 안전 기록 동기화 ${syn?md(syn)+' '+hm(syn):'없음'}`;$('st').className='st'+(late?' bad':'');$('st').title=late?'안전통합 → Supabase 동기화가 3시간 넘게 멈춰 있습니다':''}
 
 const shrink=(f,max,q)=>new Promise((r,j)=>{const im=new Image();im.onload=()=>{const s=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);r(c.toDataURL('image/jpeg',q))};im.onerror=()=>j(new Error('사진을 읽지 못했습니다'));im.src=URL.createObjectURL(f)});
