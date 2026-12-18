@@ -398,7 +398,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.7.1'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.8'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -608,13 +608,16 @@ const LV=2;// 배치 판. 2판(12/18 대표 지정 배치)보다 먼저 저장�
 let EDIT=false;
 const myPref=()=>(D?.home||[]).find(i=>i.kind==='pref'&&i.mine);
 function layout(){const p=myPref()?.meta||{},ord=(p.lv===LV?p.order||[]:[]).filter(k=>WNAME[k]),hid=new Set(p.hidden||[]);return{order:ord.concat(WDEF.filter(k=>!ord.includes(k))),hidden:hid}}
+// 칸 순서 맞추기: 이미 제자리인 칸은 옮기지 않음. 칸을 옮기면 그 안에서 글을 쓰던 칸(낙서장·쪽지)의 커서가 빠져 글이 끊기기 때문 (2.8)
 function applyLayout(){const g=document.querySelector('#v-home .grid');if(!g)return;const L=layout();
- L.order.forEach(k=>{const w=g.querySelector(`[data-w="${k}"]`);if(w){g.appendChild(w);w.hidden=!EDIT&&L.hidden.has(k);w.classList.toggle('off',L.hidden.has(k));
+ const ae=document.activeElement,keep=ae&&g.contains(ae)&&/^(TEXTAREA|INPUT)$/.test(ae.tagName)?[ae,ae.selectionStart,ae.selectionEnd]:null;let i=0;
+ L.order.forEach(k=>{const w=g.querySelector(`:scope>[data-w="${k}"]`);if(w){if(g.children[i]!==w)g.insertBefore(w,g.children[i]||null);i++;w.hidden=!EDIT&&L.hidden.has(k);w.classList.toggle('off',L.hidden.has(k));
   let b=w.querySelector(':scope>.wed');if(EDIT){if(!b){b=document.createElement('div');b.className='wed';w.prepend(b)}b.innerHTML=`<b>${WNAME[k]}</b><button type="button" data-mv="${k}" data-d="-1" aria-label="앞으로">◀</button><button type="button" data-mv="${k}" data-d="1" aria-label="뒤로">▶</button><button type="button" data-hd="${k}">${L.hidden.has(k)?'보이기':'숨기기'}</button>`}else if(b)b.remove()}});
- $('wedit').textContent=EDIT?'꾸미기 끝':'내 화면 꾸미기'}
+ $('wedit').textContent=EDIT?'꾸미기 끝':'내 화면 꾸미기';
+ if(keep&&keep[0].isConnected&&document.activeElement!==keep[0]){keep[0].focus({preventScroll:true});try{keep[0].setSelectionRange(keep[1],keep[2])}catch(e){}}}
 function saveLayout(L){return savePrefMeta({order:L.order,hidden:[...L.hidden],lv:LV})}
 async function savePrefMeta(patch){const p=myPref(),meta={...(p?.meta||{}),...patch};
- try{if(p){await rpc('office_home_save',{id:p.id,meta});p.meta=meta}else{const r=await rpc('office_home_save',{kind:'pref',body:'화면 배치',meta});(D.home=D.home||[]).push({id:r.id,kind:'pref',meta,mine:true})}applyLayout()}catch(e){fail(e)}}
+ try{if(p){await rpc('office_home_save',{id:p.id,meta});p.meta=meta}else{const r=await rpc('office_home_save',{kind:'pref',body:'화면 배치',meta});(D.home=D.home||[]).push({id:r.id,kind:'pref',meta,mine:true})}applyLayout();return true}catch(e){fail(e);return false}}
 document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const t=e.target;if(t.dataset.mv){const L=layout(),i=L.order.indexOf(t.dataset.mv),j=i+(+t.dataset.d);if(j<0||j>=L.order.length)return;[L.order[i],L.order[j]]=[L.order[j],L.order[i]];saveLayout(L)}
  else if(t.dataset.hd){const L=layout(),k=t.dataset.hd;L.hidden.has(k)?L.hidden.delete(k):L.hidden.add(k);saveLayout(L)}});
 $('wedit')?.addEventListener('click',()=>{EDIT=!EDIT;applyLayout()});
@@ -841,6 +844,7 @@ addEventListener('resize',fitHome);addEventListener('hashchange',()=>setTimeout(
 // 낙서장(pad.js) 연결: 내 정보, 내 설정 읽기·저장, 할 일 넣기, 공용방 작성칸에 글·파일 채우기(올리기는 본인이 누름)
 window.MSOL={me:()=>D?.me||{},prefMeta:()=>myPref()?.meta||{},savePrefMeta:p=>savePrefMeta(p),toast:(m,e)=>toast(m,null,e),
  todo:t=>act('office_home_save',{kind:'todo',body:String(t).slice(0,300)},'내 할 일에 넣었습니다'),
+ plan:(k,t,d,h)=>{const ev=k==='event';if(ev&&!d){toast('일정은 날짜를 골라 주세요',null,1);return Promise.resolve(false)}const meta=ev?{d,...(h?{t:h}:{}),from:'pad'}:(d?{due:d+'T'+(h||'18:00'),from:'pad'}:{from:'pad'});return(async()=>{try{await rpc('office_home_save',{kind:ev?'event':'todo',body:String(t).slice(0,300),meta});await load();toast(ev?'내 일정에 넣었습니다':'내 할 일에 넣었습니다');return true}catch(e){fail(e);return false}})()},
  share:async(text,files)=>{location.hash='share';await new Promise(r=>setTimeout(r,60));if(files&&files.length)await shAdd(files);if(text){const b=$('shb');b.value=(b.value?b.value+'\n':'')+String(text).slice(0,4000);shQueue()}toast('공유함 작성칸에 넣었습니다. 방을 고르고 공유하기를 누르세요')}};
 function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(curBg());stockW();badges();window.MSOL_PAD?.sync();fitHome()}
 
@@ -856,6 +860,6 @@ setTimeout(verChk,30000);setInterval(()=>{if(!document.hidden)verChk()},10*60000
 if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},CFG.refreshSec*1000);setInterval(weather,30*60000);addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
 }
 </script>
-<script src="pad.js?v=2.7.1"></script>
+<script src="pad.js?v=2.8"></script>
 </body>
 </html>

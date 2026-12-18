@@ -202,6 +202,19 @@ const CSS=`
  background-image:linear-gradient(90deg,transparent 26px,rgba(200,80,60,.45) 26px,rgba(200,80,60,.45) 27px,transparent 27px),repeating-linear-gradient(transparent 0 27px,light-dark(rgba(120,100,40,.22),rgba(240,225,170,.13)) 27px 28px);background-attachment:local}
 .padb{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.padb button{min-height:26px;padding:0 9px;font-size:12px;border-radius:13px;background:light-dark(rgba(255,255,255,.65),rgba(0,0,0,.25));color:inherit;border:1px solid light-dark(rgba(120,100,40,.25),rgba(240,225,170,.2))}
 .pad.drop{outline:3px dashed #b08a1c;outline-offset:-6px}
+.pad[data-c=p]{background:light-dark(#ffdbe4,#3e2a31)!important}.pad[data-c=g]{background:light-dark(#e2f3c8,#2a3524)!important}.pad[data-c=o]{background:light-dark(#ffe1c4,#3e2f21)!important}.pad[data-c=w]{background:light-dark(#fbfaf6,#2d2c29)!important}
+.pad>h3{display:flex;align-items:center;gap:6px}.pad>h3 .r{margin-left:auto}.pad>h3 .r.bad{color:#c8483a;font-weight:700}
+.pcs{display:flex;gap:5px;margin-left:8px}.pc{width:16px;height:16px;min-height:0;padding:0;border-radius:50%;border:1px solid rgba(0,0,0,.25)!important;cursor:pointer}
+.pc[data-pc=y]{background:#f6e27a!important}.pc[data-pc=p]{background:#f4b6c6!important}.pc[data-pc=g]{background:#bfe39a!important}.pc[data-pc=o]{background:#f8c592!important}.pc[data-pc=w]{background:#fbfaf6!important}
+.pc.on{outline:2px solid light-dark(#3a3220,#efe6c4);outline-offset:1px}
+.pimgs{display:flex;gap:5px;overflow-x:auto;padding:4px 0 2px;flex:none}.pimgs button{flex:none;width:52px;height:40px;min-height:0;padding:0;border-radius:6px;overflow:hidden;border:1px solid light-dark(rgba(120,100,40,.3),rgba(240,225,170,.25));background:#fff}
+.pimgs img{width:100%;height:100%;object-fit:cover;display:block}
+.pinl{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;flex:none}.pinl select,.pinl input{font:inherit;font-size:12px;padding:3px 6px;border-radius:6px;border:1px solid light-dark(#d8cfa8,#5b5434);background:light-dark(#fff,#1f1d12);color:inherit;min-height:26px;box-sizing:border-box}
+.pinl #pet{flex:1 1 160px}.pinl button{min-height:26px;padding:0 10px;font-size:12px;border-radius:13px}
+.padb{flex:none}.padb button.pri,.pinl button.pri{background:#3a3220!important;color:#fff7d6!important;border-color:#3a3220}.padb2 button{font-size:11.5px;min-height:24px;opacity:.9}
+#padv{width:min(1100px,96vw);max-width:none;max-height:94vh;padding:0;border:0;border-radius:14px;background:light-dark(#fffbe2,#2b2818);color:light-dark(#2e2918,#efe8cc);overflow:hidden}#padv::backdrop{background:rgba(20,18,10,.55)}
+#padv .pvh{display:flex;align-items:center;gap:6px;padding:10px 14px;background:light-dark(#f6e68f,#3e381f);flex-wrap:wrap}#padv .pvh button{min-height:30px;padding:0 12px;font-size:13px;border-radius:8px}
+#padv .pvb{overflow:auto;max-height:calc(94vh - 56px);text-align:center;background:#222}#padv .pvb img{max-width:100%;display:inline-block}
 #padd{width:min(1100px,96vw);max-width:none;height:min(820px,94vh);padding:0;border:0;border-radius:16px;background:light-dark(#fffbe2,#2b2818);color:light-dark(#2e2918,#efe8cc);overflow:hidden}
 #padd::backdrop{background:rgba(20,18,10,.5)}
 #padd .pw{display:flex;flex-direction:column;height:100%}
@@ -253,15 +266,28 @@ const LS={memo:'msol-pad-memo',ink:'msol-pad-ink',hist:'msol-pad-calc'};
 const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
+// 홈 낙서장: 쓰기·저장·일정 넣기·색 바꾸기·사진 붙이기를 큰 창 없이 바로 (2.8)
+const COLORS=[['y','노랑'],['p','분홍'],['g','연두'],['o','살구'],['w','흰색']];
 function init(){const box=$('wPad');if(!box||box.dataset.ok)return;box.dataset.ok=1;
  const st=doc.createElement('style');st.textContent=CSS;doc.head.appendChild(st);
- P={memo:lsGet(LS.memo,{t:'',ts:0}),ph:[],sh:[],tA:null,tB:null,res:null,rows:[['',null,null]]};
- box.innerHTML=`<h3><span class="k">PAD</span>낙서장<span class="r">나만 보임</span></h3><textarea class="padt" id="padt" spellcheck="false" placeholder="아무거나 적으세요. 저절로 저장됩니다.&#10;사진·엑셀 파일을 여기로 끌어다 놓아도 됩니다."></textarea>
- <div class="padb"><button type="button" data-pt="memo">크게·펜</button><button type="button" data-pt="photo">사진</button><button type="button" data-pt="calc">계산기</button><button type="button" data-pt="cmp">엑셀 비교</button><button type="button" data-pt="sheet">사진대지</button><button type="button" data-pt="send">보내기</button></div>`;
+ P={memo:lsGet(LS.memo,{t:'',ts:0}),ph:[],sh:[],tA:null,tB:null,res:null,rows:[['',null,null]],imgs:[],saved:0,err:0};
+ box.innerHTML=`<h3><span class="k">PAD</span>낙서장<span class="pcs">${COLORS.map(([k,n])=>`<button type="button" class="pc" data-pc="${k}" title="${n}" aria-label="낙서장 색 ${n}"></button>`).join('')}</span><span class="r" id="pst">나만 보임</span></h3>
+ <textarea class="padt" id="padt" spellcheck="false" placeholder="아무거나 적으세요. 저절로 저장되고, 저장을 눌러도 됩니다.&#10;스크린샷은 Ctrl+V로 바로 붙습니다."></textarea>
+ <div class="pimgs" id="pimgs" hidden></div>
+ <div class="pinl" id="pev" hidden><select id="pek" aria-label="종류"><option value="event">일정</option><option value="todo">할 일</option></select><input type="date" id="ped" aria-label="날짜"><input type="time" id="peh" aria-label="시간"><input type="text" id="pet" maxlength="300" placeholder="내용 (고른 글이나 지금 줄이 들어갑니다)"><button type="button" class="pri" data-pa="evok">넣기</button><button type="button" data-pa="evx">닫기</button></div>
+ <div class="padb"><button type="button" class="pri" data-pa="save">저장</button><button type="button" data-pa="ev">일정 추가</button><button type="button" data-pa="img">사진 붙이기</button><input type="file" id="pimf" accept="image/*" multiple hidden><button type="button" data-pt="memo">크게·펜</button></div>
+ <div class="padb padb2"><button type="button" data-pt="photo">사진 도구</button><button type="button" data-pt="calc">계산기</button><button type="button" data-pt="cmp">엑셀 비교</button><button type="button" data-pt="sheet">사진대지</button><button type="button" data-pt="send">보내기</button></div>`;
  const t=$('padt');t.value=P.memo.t;t.addEventListener('input',()=>memoSave(t.value));
- box.addEventListener('click',e=>{const b=e.target.closest('[data-pt]');if(b)open(b.dataset.pt)});
- dropOn(box,fs=>routeFiles(fs));
- t.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();e.stopPropagation();routeFiles(fs)}})}
+ t.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow()}});
+ box.addEventListener('click',e=>{const b=e.target.closest('[data-pt],[data-pa],[data-pc],[data-pi]');if(!b)return;
+  if(b.dataset.pt)open(b.dataset.pt);else if(b.dataset.pc)colorSet(b.dataset.pc);else if(b.dataset.pi)imgView(b.dataset.pi);else padAct(b.dataset.pa)});
+ $('pimf').onchange=e=>{imgAdd([...e.target.files]);e.target.value=''};
+ $('pet').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();padAct('evok')}});
+ dropOn(box,fs=>homeFiles(fs));
+ t.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile()).filter(Boolean);if(fs.length){e.preventDefault();e.stopPropagation();homeFiles(fs)}});
+ addEventListener('pagehide',()=>{if(mTimer)saveNow(1)});
+ colorShow();imgLoad();stShow()}
+function homeFiles(fs){const im=fs.filter(f=>/^image\//.test(f.type));if(im.length)imgAdd(im);const rest=fs.filter(f=>!/^image\//.test(f.type));if(rest.length)routeFiles(rest)}
 function dropOn(el,fn){['dragenter','dragover'].forEach(k=>el.addEventListener(k,e=>{if([...(e.dataTransfer?.types||[])].includes('Files')){e.preventDefault();el.classList.add('drop')}}));
  ['dragleave','drop'].forEach(k=>el.addEventListener(k,()=>el.classList.remove('drop')));
  el.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?.files||[])];if(fs.length){e.preventDefault();e.stopPropagation();fn(fs)}})}
@@ -269,12 +295,53 @@ function routeFiles(fs){const im=fs.filter(f=>/^image\//.test(f.type)),tb=fs.fil
  if(tb.length){open('cmp');tb.slice(0,2).forEach((f,i)=>cmpLoad(!P.tA||i===1&&!P.tB?(P.tA?'B':'A'):'B',f))}
  if(im.length){open('photo');photoAdd(im)}
  if(!im.length&&!tb.length)toast('사진(그림) 파일이나 엑셀·CSV 파일을 넣어 주세요')}
-// 메모 저장: 이 PC에 바로, 서버(내 화면 설정)에는 2초 뒤 한 번. 다른 PC에서도 같은 메모가 보임
-let mTimer=null;
+// 메모 저장: 이 PC에 바로, 서버(내 화면 설정)에는 2초 뒤 한 번, 저장 버튼·Ctrl+S는 바로. 다른 PC에서도 같은 메모가 보임
+let mTimer=null,saving=null;
 function memoSave(v){P.memo={t:v.slice(0,20000),ts:Date.now()};lsSet(LS.memo,P.memo);['padt','padm'].forEach(id=>{const e=$(id);if(e&&e!==doc.activeElement&&e.value!==v)e.value=v});
- clearTimeout(mTimer);mTimer=setTimeout(()=>{mTimer=null;M().savePrefMeta?.({pad:P.memo})},2000)}
-function sync(){if(!P)return;const s=M().prefMeta?.()?.pad;if(s&&s.ts>P.memo.ts&&!mTimer){P.memo=s;lsSet(LS.memo,s);['padt','padm'].forEach(id=>{const e=$(id);if(e&&e!==doc.activeElement)e.value=s.t})}}
+ P.err=0;stShow('쓰는 중');clearTimeout(mTimer);mTimer=setTimeout(()=>saveNow(1),2000)}
+async function saveNow(auto){clearTimeout(mTimer);mTimer=null;const ta=[$('padt'),$('padm')].find(e=>e&&e===doc.activeElement);if(ta&&ta.value!==P.memo.t)memoSave(ta.value),clearTimeout(mTimer),mTimer=null;
+ const m=P.memo,f=M().savePrefMeta;if(!f){stShow();return}
+ stShow('저장 중');const ok=await (saving=Promise.resolve(f({pad:m})));saving=null;
+ if(ok===false){P.err=1;stShow();if(!auto)toast('서버 저장이 안 됐습니다. 글은 이 PC에 남아 있으니 잠시 뒤 저장을 다시 눌러 주세요',1);return}
+ P.saved=Date.now();P.err=0;stShow();if(!auto)toast('낙서장을 저장했습니다')}
+function stShow(s){const e=$('pst');if(!e)return;const hm=d=>pad2(d.getHours())+':'+pad2(d.getMinutes());
+ e.textContent=s||(P.err?'저장 안 됨 · 저장을 눌러 주세요':P.saved?`나만 보임 · ${hm(new Date(P.saved))} 저장됨`:'나만 보임');e.classList.toggle('bad',!!P.err&&!s)}
+function sync(){if(!P)return;const s=M().prefMeta?.()?.pad;if([$('padt'),$('padm')].includes(doc.activeElement))return colorShow();// 쓰는 중에는 다른 PC 글로 바꾸지 않음
+ 
+ if(s&&s.ts>P.memo.ts&&!mTimer&&!saving){P.memo=s;lsSet(LS.memo,s);['padt','padm'].forEach(id=>{const e=$(id);if(e&&e!==doc.activeElement)e.value=s.t})}
+ else if(P.memo.ts&&(!s||s.ts<P.memo.ts)&&!mTimer&&!saving&&!P.pushed){P.pushed=1;saveNow(1)}// 이 PC에만 있고 서버에 못 올라간 글을 올림
+ colorShow()}
 const memoSaved=()=>{clearTimeout(mTimer);mTimer=null};
+// 일정·할 일 바로 넣기: 고른 글, 없으면 커서가 있는 줄
+function lineAtCursor(t){const v=t.value,a=t.selectionStart,b=t.selectionEnd;if(b>a)return v.slice(a,b).trim();const s=v.lastIndexOf('\n',a-1)+1,e=v.indexOf('\n',a);return v.slice(s,e<0?v.length:e).trim()}
+async function padAct(a){const t=$('padt'),ev=$('pev');
+ if(a==='save')return saveNow();
+ if(a==='ev'){if(!ev.hidden){ev.hidden=true;return}$('pet').value=lineAtCursor(t).slice(0,300);if(!$('ped').value)$('ped').value=ymd(new Date());ev.hidden=false;$('pet').focus();return}
+ if(a==='evx'){ev.hidden=true;t.focus();return}
+ if(a==='evok'){const k=$('pek').value,x=$('pet').value.trim(),d=$('ped').value,h=$('peh').value;if(!x){$('pet').focus();return toast('넣을 내용을 적어 주세요',1)}
+  if(!M().plan)return toast('현황판을 새로고침(F5)해 주세요',1);const b=ev.querySelector('[data-pa=evok]');b.disabled=true;
+  try{if(await M().plan(k,x,d,h)){ev.hidden=true;$('pet').value='';$('peh').value=''}}finally{b.disabled=false}return}
+ if(a==='img'){try{if(navigator.clipboard?.read){const its=await navigator.clipboard.read(),fs=[];for(const it of its){const ty=it.types.find(x=>/^image\//.test(x));if(ty){const bl=await it.getType(ty);fs.push(new File([bl],'붙인그림.png',{type:ty}))}}if(fs.length)return imgAdd(fs)}}catch(e){}
+  $('pimf').click()}}
+// 색: 내 화면 설정에 저장 (다른 PC에서도 같은 색)
+function colorSet(c){P.pc=c;colorShow();M().savePrefMeta?.({padc:c})}
+function colorShow(c){const box=$('wPad');if(!box)return;c=c||P?.pc||M().prefMeta?.()?.padc||'y';box.dataset.c=c;box.querySelectorAll('[data-pc]').forEach(b=>b.classList.toggle('on',b.dataset.pc===c))}
+// 붙인 사진: 줄여서(긴 쪽 1600px) 이 PC 안(브라우저 저장소)에 저장. 서버로는 안 올라감
+const IDB=()=>new Promise((ok,no)=>{if(!W.indexedDB)return no(new Error('저장소 없음'));const r=indexedDB.open('msol-pad',1);r.onupgradeneeded=()=>r.result.createObjectStore('img',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function idb(mode,fn){const db=await IDB();return await new Promise((ok,no)=>{const tx=db.transaction('img',mode),st=tx.objectStore('img');const r=fn(st);tx.oncomplete=()=>{db.close();ok(r&&r.result)};tx.onerror=()=>{db.close();no(tx.error)}})}
+async function imgLoad(){try{const L=await idb('readonly',s=>s.getAll());P.imgs.forEach(x=>URL.revokeObjectURL(x.u));P.imgs=(L||[]).sort((a,b)=>a.ts-b.ts).map(x=>({...x,u:URL.createObjectURL(x.blob)}));imgShow()}catch(e){}}
+async function imgAdd(fs){let n=0;for(const f of fs){if(!f||!/^image\//.test(f.type))continue;if(P.imgs.length>=40){toast('낙서장 사진은 40장까지입니다. 안 쓰는 사진을 지워 주세요',1);break}
+  try{const c=await fitCanvas(f,1600),blob=await toBlob(c,'image/jpeg',.85),x={id:Date.now()+'_'+n,ts:Date.now(),name:f.name||'사진',blob,w:c.width,h:c.height};
+   await idb('readwrite',s=>s.put(x));P.imgs.push({...x,u:URL.createObjectURL(blob)});n++}catch(e){toast((f.name||'사진')+'을 저장하지 못했습니다',1)}}
+ imgShow();if(n)toast(`사진 ${n}장을 낙서장에 저장했습니다 (이 PC)`)}
+function imgShow(){const e=$('pimgs');if(!e)return;e.hidden=!P.imgs.length;e.innerHTML=P.imgs.map(x=>`<button type="button" data-pi="${esc(x.id)}" title="${esc(x.name)}"><img src="${x.u}" alt=""></button>`).join('')}
+function imgView(id){const x=P.imgs.find(i=>i.id===id);if(!x)return;let d=$('padv');if(!d){d=doc.createElement('dialog');d.id='padv';doc.body.appendChild(d)}
+ d.innerHTML=`<div class="pvh"><b>낙서장 사진</b><small>${new Date(x.ts).toLocaleString('ko-KR')}</small><span style="flex:1"></span><button type="button" data-v="copy">그림 복사</button><button type="button" data-v="get">저장</button><button type="button" data-v="share">공용방에 올리기</button><button type="button" data-v="sheet">사진대지로</button><button type="button" data-v="del">지우기</button><button type="button" data-v="x" aria-label="닫기">×</button></div><div class="pvb"><img src="${x.u}" alt=""></div>`;
+ d.onclick=async e=>{if(e.target===d)return d.close();const v=e.target.dataset?.v;if(!v)return;const f=new File([x.blob],`낙서장_${stamp()}.jpg`,{type:'image/jpeg'});
+  if(v==='x')d.close();else if(v==='copy')copyImg(x.blob);else if(v==='get')dl(x.blob,f.name);else if(v==='share'){d.close();M().share?.('',[f])}else if(v==='sheet'){d.close();open('sheet');sheetAdd([f])}
+  else if(v==='del'){if(e.target.dataset.sure!=='1'){e.target.dataset.sure='1';e.target.textContent='한 번 더 누르면 지웁니다';return}
+   await idb('readwrite',s=>s.delete(x.id));URL.revokeObjectURL(x.u);P.imgs=P.imgs.filter(i=>i.id!==x.id);imgShow();d.close();toast('사진을 지웠습니다')}};
+ d.showModal?d.showModal():d.setAttribute('open','')}
 
 // ── 큰 창 ──
 const TABS=[['memo','메모·펜'],['photo','사진'],['calc','계산기'],['cmp','엑셀 비교'],['sheet','사진대지']];
