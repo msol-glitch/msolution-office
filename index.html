@@ -246,6 +246,26 @@ body.bg-field{background:#555 url("data:image/svg+xml,%3Csvg xmlns='http://www.w
 body.bg-xmas{background:#1d1714 url(img/xmas.jpg) center/cover fixed}
 body.bg-xmas{--card:light-dark(rgba(255,255,255,.86),rgba(28,30,38,.84))}body.bg-xmas .w{-webkit-backdrop-filter:blur(7px) saturate(1.1);backdrop-filter:blur(7px) saturate(1.1)}
 body.bg-night .bh h2,body.bg-sunset .bh h2,body.bg-xmas .bh h2{color:#fff}
+/* 크리스마스 장식: 사진 줄 위에 눈이 쌓이고 산타·순록이 지나감. 클릭은 그대로 통과, 배경을 바꾸면 사라짐 */
+.xlane{display:none}
+body.bg-xmas:not(.nodeco) .xlane{display:block;position:relative;height:38px;margin:0 4px 2px;pointer-events:none;overflow:hidden}
+.xpile{position:absolute;left:0;right:0;bottom:0;height:12px;transform-origin:50% 100%;animation:xpile 40s ease-out both}
+.xpile svg{display:block;width:100%;height:100%}
+.xsn{position:absolute;left:0;right:0;top:-100%;height:200%;background-image:radial-gradient(circle,rgba(255,255,255,.9) 0 1.3px,transparent 1.8px),radial-gradient(circle,rgba(255,255,255,.6) 0 1px,transparent 1.5px);background-size:53px 38px,31px 19px;background-position:7px 3px,19px 11px;animation:xsn 7s linear infinite}
+.xrun{position:absolute;inset:0;animation:xgo 80s linear infinite}
+.xs{position:absolute;right:100%;bottom:7px;width:152px;height:34px;animation:xflip 80s steps(1,end) infinite}
+.xs .sl{animation:xbob .45s ease-in-out infinite alternate}
+.xs .lg{transform-box:fill-box;transform-origin:50% 0;animation:xleg .45s ease-in-out infinite alternate}.xs .lg.b{animation-delay:-.45s}
+body.bg-xmas:not(.nodeco) #v-home .ph::before{content:'';position:absolute;left:-4px;right:-4px;top:-6px;height:9px;background:#f7f9fc;border-radius:9px 11px 5px 6px/8px 8px 3px 3px;box-shadow:0 1px 2px rgba(0,0,0,.18);pointer-events:none;transform-origin:50% 100%;animation:xpile 40s ease-out both}
+body.bg-xmas #v-home .ph .x{z-index:1}
+@keyframes xpile{from{transform:scaleY(.15);opacity:.4}to{transform:none;opacity:1}}
+@keyframes xsn{to{transform:translateY(50%)}}
+@keyframes xgo{0%{transform:translateX(0)}46%,50%{transform:translateX(calc(100% + 170px))}96%,100%{transform:translateX(0)}}
+@keyframes xflip{0%{transform:none}48%{transform:scaleX(-1)}98%{transform:none}}
+@keyframes xbob{to{transform:translateY(-1.2px)}}
+@keyframes xleg{from{transform:rotate(18deg)}to{transform:rotate(-18deg)}}
+@media (prefers-reduced-motion:reduce){.xrun,.xs,.xs *,.xsn,.xpile,#v-home .ph::before{animation:none!important}.xrun{transform:translateX(45%)}}
+.newv{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:90;border:0;border-radius:20px;padding:9px 18px;background:#2b2a27;color:#fff;font:600 13px/1.2 inherit;box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}
 aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:#e0483a;color:#fff;font:700 10px/17px system-ui;text-align:center;box-shadow:0 0 0 2px var(--card,#fff)}
 #ntc{position:fixed;right:18px;bottom:130px;z-index:79;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
 .nt{display:block;text-align:left;min-height:0;padding:10px 14px 10px 40px;border-radius:12px;border:0;background:#fff8c9;color:#2b2a27;box-shadow:0 6px 18px rgba(0,0,0,.18);max-width:280px;position:relative;cursor:pointer;transform:rotate(-1.5deg);animation:ntin .5s ease}
@@ -306,7 +326,8 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 </header>
 <main>
 <section class="view" id="v-home" aria-label="홈" style="position:relative">
- <div class="strip" id="strip"></div>
+ <div class="xlane" id="xlane" aria-hidden="true"></div>
+  <div class="strip" id="strip"></div>
  <div class="hbar"><button type="button" id="wedit">내 화면 꾸미기</button></div>
  <div class="grid">
   <div class="w mine" data-w="mine"><h3><span class="k">MY</span>내 일정·할 일<span class="r" id="mnn">나만 보임</span></h3><ul id="mnl"></ul><form class="row mnf" id="mnf"><select id="mnk" aria-label="종류"><option value="event">일정</option><option value="todo">할 일</option></select><input id="mnt" maxlength="300" placeholder="일정이나 할 일 (나만 보임)" aria-label="내용"><input id="mnd" type="date" aria-label="날짜 (할 일은 없어도 됨)"><input id="mnh" type="time" aria-label="시각 (없어도 됨)"><button aria-label="추가">＋</button></form><p class="mnd2" id="mnc"></p></div>
@@ -372,7 +393,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.5'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.6'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -424,16 +445,19 @@ const savePref=()=>{try{localStorage.setItem('msol-home-pref',JSON.stringify(pre
 const XMAS=(()=>{const d=new Date(),m=d.getMonth()+1,n=d.getDate();return m===12||(m===1&&n<=6)?String(m===12?d.getFullYear():d.getFullYear()-1):''})();
 const xmasOn=()=>{if(!XMAS)return false;try{return localStorage.getItem('msol-xmas-off')!==XMAS}catch(e){return true}};
 const xmasOff=off=>{try{off?localStorage.setItem('msol-xmas-off',XMAS):localStorage.removeItem('msol-xmas-off')}catch(e){}};
-const curBg=()=>{if(xmasOn())return'xmas';const v=myPref()?.meta?.bg||pref.bg||'sky';return v==='xmas'?'sky':v};
+const xdeco=()=>{try{return localStorage.getItem('msol-xmas-deco')!=='off'}catch(e){return true}};
+const curBg=()=>{if(xmasOn())return xdeco()?'xmas':'xmas0';const v=myPref()?.meta?.bg||pref.bg||'sky';return v==='xmas'?'sky':v};
 const H=k=>(D?.home||[]).filter(i=>i.kind===k&&(k==='note'||k==='photo'||i.mine));
 const LINES=()=>D?.lines||{};
 async function load(){if(busy)return;busy=true;try{if(!BLD.length)BLD=(await rpc('office_twin_blocks')||[]).map(b=>({id:b.id,n:b.name,x:+b.x,z:+b.z,w:+b.w,d:+b.d,h:+b.h,g:b.kind==='ground',team:b.team,note:b.note,src:b.source}));D=await rpc('office_home_status');$('app').hidden=false;$('gate').hidden=true;render()}catch(e){fail(e)}finally{busy=false}}
 async function act(fn,args,okMsg,undoFn){try{const r=await rpc(fn,args);await load();if(okMsg)toast(okMsg,undoFn);return r}catch(e){fail(e)}}
 
 // ── 배경·시계·상단 ──
-function setBg(v){document.body.className='bg-'+v;$('bgs').value=v;const p=H('photo')[0];document.body.style.backgroundImage=v==='site'&&p?`linear-gradient(rgba(40,45,40,.4),rgba(40,45,40,.4)),url(${p.meta.src})`:''}
-if(XMAS){const o=document.createElement('option');o.value='xmas';o.textContent='배경: 크리스마스 (1/6까지)';$('bgs').prepend(o)}
-$('bgs').onchange=e=>{const v=e.target.value;if(v==='xmas'){xmasOff(false);setBg('xmas');return}if(XMAS)xmasOff(true);pref.bg=v;savePref();setBg(v);savePrefMeta({bg:v})};
+function setBg(v){document.body.className=v==='xmas0'?'bg-xmas nodeco':'bg-'+v;$('bgs').value=v;const p=H('photo')[0];document.body.style.backgroundImage=v==='site'&&p?`linear-gradient(rgba(40,45,40,.4),rgba(40,45,40,.4)),url(${p.meta.src})`:''}
+if(XMAS){[['xmas0','배경: 크리스마스 (장식 없이)'],['xmas','배경: 크리스마스 (눈·산타, 1/6까지)']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;$('bgs').prepend(o)});xmasDeco()}
+function xmasDeco(){const r=(x,y,f)=>`<g transform="translate(${x} 0)"><path d="M6 17 Q3.5 15.5 4.5 13.5" stroke="#6b4423" stroke-width="1.6" fill="none" stroke-linecap="round"/><g class="lg a"><path d="M8 22 V31" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round"/></g><g class="lg b"><path d="M11 22 V31" stroke="#5a3a1c" stroke-width="2.2" stroke-linecap="round"/></g><g class="lg b"><path d="M20 22 V31" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round"/></g><g class="lg a"><path d="M23 22 V31" stroke="#5a3a1c" stroke-width="2.2" stroke-linecap="round"/></g><g class="sl"><ellipse cx="15.5" cy="19" rx="10" ry="5" fill="#8b5a2b"/><ellipse cx="13" cy="20.5" rx="6" ry="2.4" fill="#a87443"/><path d="M23 17 Q26 13 27 8 L30 9 Q29 15 25.5 19 Z" fill="#8b5a2b"/><ellipse cx="30.5" cy="8.5" rx="3.8" ry="2.6" fill="#8b5a2b"/><circle cx="30.5" cy="7.6" r=".6" fill="#1a1410"/><circle cx="34" cy="9" r="${f?1.5:1}" fill="${f?'#e0332f':'#3a2614'}"/><path d="M28 6 Q27 2 24.5 1 M27.4 4 L25 3.6 M30 6 Q31 2 33.5 1 M30.6 4 L33 3.4" stroke="#d9c39a" stroke-width="1" fill="none" stroke-linecap="round"/><path d="M24 15 Q26 17 29 13" stroke="#b3202a" stroke-width="1.6" fill="none"/></g></g>`;
+ $('xlane').innerHTML=`<div class="xsn"></div><div class="xpile"><svg viewBox="0 0 400 12" preserveAspectRatio="none"><path d="M0 12 V6 Q20 1 45 5 T95 4 T150 6 T210 3 T265 6 T320 3 T370 5 T400 4 V12 Z" fill="#f7f9fc"/><path d="M0 7 Q20 2 45 6 T95 5 T150 7 T210 4 T265 7 T320 4 T370 6 T400 5" stroke="#c9d3de" stroke-width=".8" fill="none"/></svg></div><div class="xrun"><svg class="xs" viewBox="0 0 152 34"><path d="M44 17 L74 19 L112 19" stroke="#3a2a1a" stroke-width=".8" fill="none"/>${r(74,0,0)}${r(112,0,1)}<g class="sl"><circle cx="13" cy="12" r="6.5" fill="#7a5a2e"/><path d="M10 6 Q13 3 16 6" stroke="#5c4220" stroke-width="1.2" fill="none"/><ellipse cx="27" cy="15" rx="7" ry="7" fill="#c62832"/><rect x="21" y="16" width="12" height="2.2" fill="#2b2a27"/><circle cx="29" cy="6.5" r="4" fill="#f2c9a8"/><path d="M25.5 7.5 Q29 13.5 32.8 7.5 Q29 10 25.6 8.2 Z" fill="#fbfbf8"/><circle cx="30.8" cy="6" r=".6" fill="#2b2a27"/><circle cx="32.2" cy="7.3" r=".9" fill="#e8a08a"/><path d="M25 5 Q28.5 -2.5 33.5 4.6 Z" fill="#c62832"/><rect x="24.6" y="3.8" width="9.4" height="2" rx="1" fill="#fbfbf8"/><circle cx="24.4" cy="1.6" r="1.5" fill="#fbfbf8"/><path d="M33 14 L42 17" stroke="#c62832" stroke-width="2.6" stroke-linecap="round"/><path d="M5 20 H40 Q46 20 46 26 V29 H9 Q5 29 5 25 Z" fill="#b3202a"/><path d="M6 22 H44" stroke="#e8c06a" stroke-width="1"/><path d="M12 29 V32 M38 29 V32" stroke="#c9a24f" stroke-width="1.2"/><path d="M2 32 H46 Q52 32 52 27" stroke="#c9a24f" stroke-width="1.8" fill="none" stroke-linecap="round"/></g></svg></div>`}
+$('bgs').onchange=e=>{const v=e.target.value;if(v==='xmas'||v==='xmas0'){xmasOff(false);try{localStorage.setItem('msol-xmas-deco',v==='xmas'?'on':'off')}catch(_){}setBg(v);return}if(XMAS)xmasOff(true);pref.bg=v;savePref();setBg(v);savePrefMeta({bg:v})};
 function tick(){const d=new Date();$('ct').textContent=hm(d);$('cd').textContent=(d.getMonth()+1)+'.'+d.getDate()+' ('+'일월화수목금토'[d.getDay()]+')'}
 tick();setInterval(tick,15000);
 function top(){$('who').textContent=(D.me?.name||'')+'님';const syn=D.safety_synced,late=syn&&(Date.now()-new Date(syn))>3*3600e3;
@@ -817,6 +841,8 @@ function twinOpen(){location.href='center.html#prod'}
 function twinUpdate(){}
 // ── 시작 ──
 route();
+let NEWV=0;async function verChk(){if(NEWV)return;try{const t=await(await fetch('index.html?vchk='+Date.now(),{cache:'no-store'})).text();const m=t.match(/version:'([^']+)'/);if(m&&m[1]!==CFG.version){NEWV=1;const b=document.createElement('button');b.type='button';b.className='newv';b.textContent='새 화면이 올라왔어요 · 눌러서 새로고침';b.onclick=()=>location.reload();document.body.appendChild(b)}}catch(e){}}
+setTimeout(verChk,30000);setInterval(()=>{if(!document.hidden)verChk()},10*60000);
 if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},CFG.refreshSec*1000);setInterval(weather,30*60000);addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
 }
 </script>
