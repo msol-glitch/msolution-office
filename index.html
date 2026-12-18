@@ -224,7 +224,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 @keyframes bdwave{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
 @media (prefers-reduced-motion:reduce){#buddy .bdc,#buddy .wing{animation:none!important}}
 #phd .tmf{display:block}#phd .tmf input{display:block;width:100%;margin-top:4px;font:inherit;padding:8px;border:1px solid #cfc8b8;border-radius:6px;background:#fff;color:#2b2a27}
-#tdi{flex:1 1 100%}#tdd{flex:1 1 auto}
+#mnt{flex:1 1 100%}.mnf{flex-wrap:wrap;margin-top:8px}.mnf select{flex:0 0 auto}#mnd,#mnh{flex:1 1 120px}.mnd2{margin:6px 0 0;font-size:12px;color:var(--sub)}.mine li{grid-template-columns:auto auto 1fr auto}.mine li input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;padding:0;flex:none}.mnf select{width:auto!important;flex:0 0 84px!important}#mnt{flex:1 1 60%!important}.mnf button{flex:0 0 44px}.mine li button{min-height:0;padding:0 6px;border:0;background:none}
 </style>
 </head>
 <body class="bg-sky">
@@ -252,14 +252,12 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
  <div class="strip" id="strip"></div>
  <div class="hbar"><button type="button" id="wedit">내 화면 꾸미기</button></div>
  <div class="grid">
-  <div class="w mine" data-w="mine"><h3><span class="k">MY</span>내 일정·할 일<span class="r" id="mnn">나만 보임</span></h3><ul id="mnl"></ul></div>
+  <div class="w mine" data-w="mine"><h3><span class="k">MY</span>내 일정·할 일<span class="r" id="mnn">나만 보임</span></h3><ul id="mnl"></ul><form class="row mnf" id="mnf"><select id="mnk" aria-label="종류"><option value="event">일정</option><option value="todo">할 일</option></select><input id="mnt" maxlength="300" placeholder="일정이나 할 일 (나만 보임)" aria-label="내용"><input id="mnd" type="date" aria-label="날짜 (할 일은 없어도 됨)"><input id="mnh" type="time" aria-label="시각 (없어도 됨)"><button aria-label="추가">＋</button></form><p class="mnd2" id="mnc"></p></div>
   <div class="w" id="wWait" data-w="wait"></div>
   <div class="w" id="wField" data-w="field"></div>
-  <div class="w todo" data-w="todo"><h3><span class="k">TODO</span>할 일<span class="r" id="tdn"></span></h3><ul id="tdl"></ul><form class="row" id="tdf" style="flex-wrap:wrap"><input id="tdi" maxlength="300" placeholder="할 일을 적으세요 (나만 보임)" aria-label="할 일"><input id="tdd" type="datetime-local" aria-label="기한 (없어도 됨)" title="기한 (없어도 됨)" style="flex:0 1 190px"><button aria-label="할 일 추가">＋</button></form></div>
   <div class="w focus" data-w="focus"><h3><span class="k">FOCUS</span>집중</h3><div class="tm" id="ft">25:00</div><div class="bt"><button class="go" id="fgo" aria-label="시작·멈춤">▶</button><button id="frs" aria-label="처음으로">↺</button></div></div>
   <div class="w note" data-w="note"><h3><span class="k">NOTE</span>쪽지<span class="r">함께 봄</span></h3><ul id="nl"></ul><form class="row" id="nf"><input id="ni" maxlength="300" placeholder="새 쪽지" aria-label="쪽지 내용"><button aria-label="쪽지 추가">＋</button></form></div>
   <div class="w" data-w="mx"><h3><span class="k">MATRIX</span>업무 정리<span class="r">나만 보임 · 누르면 지움</span></h3><div class="mx" id="mx"></div></div>
-  <div class="w ev" data-w="ev"><h3><span class="k">CALENDAR</span>일정<span class="r">나만 보임</span></h3><ul id="evl"></ul><form class="row" id="evf" style="flex-wrap:wrap"><input id="evd" type="date" aria-label="날짜" style="flex:0 1 150px"><input id="evh" type="time" aria-label="시각 (없어도 됨)" title="시각 (없어도 됨)" style="flex:0 1 110px"><input id="evt" maxlength="200" placeholder="일정 (예: 정기감사)" aria-label="일정 내용"><button aria-label="일정 추가">＋</button></form></div>
   <div class="w wx" id="wx" data-w="wx"><h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo</span></h3><p>불러오는 중…</p></div>
   <div class="w" data-w="link"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
   <div class="w" data-w="factory"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="center.html#prod">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
@@ -312,7 +310,7 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-1.9'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.0'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -456,8 +454,8 @@ async function shGet(path,name){try{const u=await phURL('office-share',path);con
 
 // ── 내 화면 꾸미기 · 내 일정/할 일 · 알림 친구 ──
 // 일정·할 일·업무정리·화면 배치(pref)는 만든 사람만 보임 (서버에서 created_by 로 걸러 줌)
-const WNAME={mine:'내 일정·할 일',wait:'확인 대기',field:'오늘 현장',todo:'할 일',focus:'집중 타이머',note:'쪽지',mx:'업무 정리',ev:'일정',wx:'날씨',link:'바로가기',factory:'공장'};
-const WDEF=['mine','wait','field','todo','ev','note','focus','mx','wx','link','factory'];
+const WNAME={mine:'내 일정·할 일',wait:'확인 대기',field:'오늘 현장',focus:'집중 타이머',note:'쪽지',mx:'업무 정리',wx:'날씨',link:'바로가기',factory:'공장'};
+const WDEF=['mine','wait','field','note','focus','mx','wx','link','factory'];
 let EDIT=false;
 const myPref=()=>(D?.home||[]).find(i=>i.kind==='pref'&&i.mine);
 function layout(){const p=myPref()?.meta||{},ord=(p.order||[]).filter(k=>WNAME[k]),hid=new Set(p.hidden||[]);return{order:ord.concat(WDEF.filter(k=>!ord.includes(k))),hidden:hid}}
@@ -475,12 +473,20 @@ const evAt=x=>x.meta?.d?new Date(x.meta.d+'T'+(x.meta.t||'09:00')):null;
 const tdAt=x=>x.meta?.due?new Date(x.meta.due):null;
 function hmOf(d){return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function when(d,hasT){const t0=new Date();t0.setHours(0,0,0,0);const n=Math.round((new Date(d).setHours(0,0,0,0)-t0)/864e5);const dd=n===0?'오늘':n===1?'내일':n===-1?'어제':md(ymd(d));return dd+(hasT?' '+hmOf(d):'')}
-function mine(){const now=Date.now(),lim=now+7*864e5;
+function mine(){const now=Date.now();
  const E=H('event').filter(x=>x.meta?.d&&x.meta.d>=today()).map(x=>({k:'일정',x,at:evAt(x),t:!!x.meta.t}));
  const T=H('todo').filter(x=>!x.done).map(x=>({k:'할 일',x,at:tdAt(x),t:!!x.meta?.due}));
- const L=E.concat(T.filter(o=>o.at)).filter(o=>o.at<=lim).sort((a,b)=>a.at-b.at),nodue=T.filter(o=>!o.at).length;
- $('mnl').innerHTML=L.map(o=>{const m=(o.at-now)/6e4,soon=m>-60&&m<=60;return `<li class="${soon?'soon':''}${m<0&&o.k==='할 일'?' over':''}"><span class="kk ${o.k==='일정'?'e':'t'}">${o.k}</span><b>${when(o.at,o.t)}</b><span>${esc(o.x.body)}</span></li>`}).join('')||'<li class="em">7일 안에 잡힌 일정·할 일이 없습니다</li>';
- $('mnn').textContent=`나만 보임 · 기한 없는 할 일 ${nodue}건`}
+ const L=E.concat(T.filter(o=>o.at)).sort((a,b)=>a.at-b.at),N=T.filter(o=>!o.at);
+ const li=o=>{const m=o.at?(o.at-now)/6e4:null,soon=m!=null&&m>-60&&m<=60;return `<li class="${soon?'soon':''}${m!=null&&m<0&&o.k==='할 일'?' over':''}">${o.k==='할 일'?`<input type="checkbox" data-td="${o.x.id}" aria-label="완료">`:'<span class="kk e">일정</span>'}<b>${o.at?when(o.at,o.t):'기한 없음'}</b><span>${esc(o.x.body)}</span><button data-mx2="${o.x.id}" aria-label="지우기">×</button></li>`};
+ $('mnl').innerHTML=(L.map(li).join('')+N.map(li).join(''))||'<li class="em">일정·할 일이 없습니다</li>';
+ const dn=H('todo').filter(x=>x.done).length;$('mnn').textContent='나만 보임';$('mnc').textContent=dn?`완료한 할 일 ${dn}건`:''}
+$('mnf').onsubmit=async e=>{e.preventDefault();const k=$('mnk').value,t=$('mnt').value.trim(),d=$('mnd').value,h=$('mnh').value;if(!t)return;
+ if(k==='event'&&!d){toast('일정은 날짜를 골라 주세요');$('mnd').focus();return}
+ const meta=k==='event'?{d,...(h?{t:h}:{})}:(d?{due:d+'T'+(h||'18:00')}:{});
+ $('mnt').value='';$('mnh').value='';await act('office_home_save',{kind:k,body:t,meta})};
+$('mnk').onchange=()=>{$('mnt').placeholder=$('mnk').value==='todo'?'할 일 (날짜 비우면 기한 없음)':'일정 (날짜 필수)'};
+$('mnl').onclick=e=>{const a=e.target.dataset;if(a.td)act('office_home_save',{id:+a.td,done:true},'완료했습니다',()=>rpc('office_home_save',{id:+a.td,done:false}).then(load));
+ if(a.mx2)act('office_home_delete',{p_id:+a.mx2},'지웠습니다',()=>rpc('office_home_delete',{p_id:+a.mx2,p_restore:true}).then(load))};
 // 알림 친구: 1시간 안에 다가온 일정·할 일을 알려 줌
 const NAG='msol-home-nag';let nagSeen={};try{nagSeen=JSON.parse(localStorage.getItem(NAG)||'{}')}catch(e){}
 function nag(){if(!D)return;const now=Date.now(),soon=[];
@@ -524,21 +530,12 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-up]')?.dat
  if(e.target.id==='clr'){flt=null;render()}});
 
 // ── 할 일·쪽지·4칸·일정 (Supabase 저장) ──
-function todo(){const L=H('todo');$('tdn').textContent=L.filter(x=>!x.done).length+' 남음 · 모두 '+L.length;
- $('tdl').innerHTML=L.map(x=>`<li class="${x.done?'dn':''}"><input type="checkbox" data-td="${x.id}" ${x.done?'checked':''} aria-label="완료 표시"><span>${esc(x.body)}${x.meta?.due?` <small class="due">~${when(tdAt(x),1)}</small>`:''}</span><button data-tx="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="background:none;color:var(--sub);font-size:13px">할 일이 없습니다</li>'}
-$('tdf').onsubmit=async e=>{e.preventDefault();const t=$('tdi').value.trim();if(!t)return;const du=$('tdd').value;$('tdi').value='';$('tdd').value='';await act('office_home_save',{kind:'todo',body:t,...(du?{meta:{due:du}}:{})})};
-$('tdl').onclick=e=>{const a=e.target.dataset;if(a.td)act('office_home_save',{id:+a.td,done:e.target.checked});if(a.tx)act('office_home_delete',{p_id:+a.tx},'지웠습니다',()=>rpc('office_home_delete',{p_id:+a.tx,p_restore:true}))};
 function notes(){const L=H('note').slice().reverse();$('nl').innerHTML=L.map(x=>`<li><span class="tag">${esc(x.by)}</span><span>${esc(x.body)}</span><small>${md(x.at)}</small><button data-nx="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="color:var(--sub);font-size:13px;border:0">쪽지가 없습니다</li>'}
 $('nf').onsubmit=async e=>{e.preventDefault();const t=$('ni').value.trim();if(!t)return;$('ni').value='';await act('office_home_save',{kind:'note',body:t})};
 $('nl').onclick=e=>{const i=e.target.dataset.nx;if(i)act('office_home_delete',{p_id:+i},'지웠습니다',()=>rpc('office_home_delete',{p_id:+i,p_restore:true}))};
 function mx(){const L=H('mx');$('mx').innerHTML=QN.map((q,k)=>`<div class="q q${k}"><h4>${q}</h4>${L.filter(x=>(x.meta?.q|0)===k).map(x=>`<p data-mi="${x.id}">${esc(x.body)}</p>`).join('')}<form data-mf="${k}"><input maxlength="200" placeholder="＋ 추가" aria-label="${q}에 추가"></form></div>`).join('')}
 $('mx').addEventListener('submit',async e=>{e.preventDefault();const k=+e.target.dataset.mf,inp=e.target.querySelector('input'),t=inp.value.trim();if(!t)return;inp.value='';await act('office_home_save',{kind:'mx',body:t,meta:{q:k}});$('mx').querySelector(`[data-mf="${k}"] input`)?.focus()});
 $('mx').addEventListener('click',e=>{const p=e.target.closest('[data-mi]');if(p)act('office_home_delete',{p_id:+p.dataset.mi},'지웠습니다',()=>rpc('office_home_delete',{p_id:+p.dataset.mi,p_restore:true}))});
-function ev(){const L=H('event').filter(x=>(x.meta?.d||'')>=today()).sort((a,b)=>(a.meta.d+(a.meta.t||''))<(b.meta.d+(b.meta.t||''))?-1:1);
- $('evl').innerHTML=L.map(x=>`<li><b>${md(x.meta.d)}${x.meta.t?' '+x.meta.t:''}</b><span>${esc(x.body)}</span><button data-ex="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="background:none;color:var(--sub);font-size:13px">다가오는 일정이 없습니다</li>'}
-$('evf').onsubmit=async e=>{e.preventDefault();const d=$('evd').value,h=$('evh').value,t=$('evt').value.trim();if(!d||!t)return;$('evt').value='';$('evh').value='';await act('office_home_save',{kind:'event',body:t,meta:{d,...(h?{t:h}:{})}})};
-$('evl').onclick=e=>{const i=e.target.dataset.ex;if(i)act('office_home_delete',{p_id:+i},'지웠습니다',()=>rpc('office_home_delete',{p_id:+i,p_restore:true}))};
-
 // ── 집중 타이머 ──
 let left=1500,tm=null;const ft=()=>$('ft').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
 $('fgo').onclick=()=>{if(tm){clearInterval(tm);tm=null;$('fgo').textContent='▶';return}$('fgo').textContent='❚❚';tm=setInterval(()=>{left=Math.max(0,left-1);ft();if(!left){clearInterval(tm);tm=null;$('fgo').textContent='▶'}},1000)};
@@ -608,7 +605,7 @@ function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}if(v==='share'){shLoad(true);const o=$('shln');if(o&&o.options.length<2)[...new Set(Object.keys(LINES()))].sort().forEach(l=>o.add(new Option(l,l)))}}
 addEventListener('hashchange',route);
-function render(){if(!D)return;top();fillLines();strip();phLoad();wait();todo();notes();mx();ev();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
+function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(pref.bg||'sky')}
 
 // 공장 화면 = 데이터종합센터 실측판(center.html). 이전 상세 트윈(평면 v55)은 twin.html로 그대로 둠
 // 공장 트윈은 현황판 안 작은 창이 아니라 바로 큰 화면(center.html)으로 엶
