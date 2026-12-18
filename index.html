@@ -214,6 +214,17 @@ body.bg-gray .bh h2{color:var(--ink);text-shadow:none}
 .mine .kk{font-size:11px;padding:1px 6px;border-radius:6px;color:#fff;background:#6b665c}.mine .kk.e{background:#3f7d4e}.mine .kk.t{background:#8a4b12}.mine li b{font-size:13px;white-space:nowrap}
 .mine li.soon{background:#fff4d6;border-radius:8px;padding:7px 6px}.mine li.over b{color:#c0392b}.mine li.em{display:block;color:var(--sub);font-size:13px}
 .due{color:var(--sub)}.shm{min-height:0;padding:3px 8px;font-size:12px}
+.shpp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}.shpp>span{opacity:.7}.shpp button{min-height:0;padding:3px 9px;border-radius:14px;font-size:12px;border:1px solid var(--line,#ccc);background:transparent}
+.shbar{display:flex;gap:8px;margin:0 0 10px}.shbar .shsearch{margin:0;flex:1}.shbar select{flex:0 0 auto}
+.pt{font-size:11px;padding:1px 7px;border-radius:6px;background:#efe7da;color:#6b4a1f}.pt.all{background:#e8e6e1;color:#5a5650}
+.mn{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.mn span{font-size:12px;padding:2px 8px;border-radius:12px;background:#f3ead9;color:#7a4a12}.mn span.ok{background:#e3eee5;color:#2f6b3d}.mn span.gone{opacity:.55;text-decoration:line-through}
+.cm{margin-top:8px;border-top:1px solid rgba(0,0,0,.07);padding-top:6px}.cm ul{list-style:none;margin:0;padding:0}.cm li{font-size:13px;padding:4px 0;display:flex;gap:6px;align-items:baseline}.cm li b{font-size:12px;white-space:nowrap}.cm li span{flex:1;white-space:pre-wrap}.cm li small{opacity:.6;font-size:11px;white-space:nowrap}.cm li button{min-height:0;padding:0 6px;font-size:12px;border:0;background:none;opacity:.6}
+.cm form{display:flex;gap:6px;margin-top:4px}.cm input{flex:1;font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--line,#ccc)}.cm form button{min-height:0;padding:4px 10px;font-size:12px}
+.qf.z small b{color:#2f6b3d}.shz{font-size:12px;opacity:.8}
+.pmt{width:100%;border-collapse:collapse;font-size:13px}.pmt td,.pmt th{padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.07);text-align:left}.pmt input[type=text]{width:100%;font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--line,#ccc)}
+.mine li .fr{font-size:11px;color:#7a4a12;margin-left:6px}
+.fmw{grid-column:1/-1}.fml{list-style:none;margin:8px 0 0;padding:0}.fml li{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid rgba(0,0,0,.07);font-size:14px}.fml li:first-child{border-top:0}.fml li b{flex:1}.fml li small{opacity:.65;font-size:12px}.fml button,.fml label{min-height:0;padding:4px 10px;font-size:12px}.fml .no{font-size:12px;color:#8a4b12}
+.wk h4{margin:14px 0 6px;font-size:14px}.wk table{width:100%;border-collapse:collapse;font-size:13px}.wk td,.wk th{padding:5px 4px;border-bottom:1px solid rgba(0,0,0,.07);text-align:left}.wk th{font-weight:600;opacity:.75}.wk .late{color:#b03a2e}.wk ul{margin:0;padding-left:18px;font-size:13px}
 #buddy{position:fixed;right:18px;bottom:18px;z-index:80;display:flex;align-items:flex-end;gap:4px}
 #buddy .bdc{width:96px;height:96px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.2))}
 #buddy .bdb{background:#fff;color:#2b2a27;border-radius:16px;padding:10px 12px;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.18);font-size:14px;margin-bottom:60px;position:relative}
@@ -294,18 +305,20 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
 </section>
 
 <section class="view" id="v-share" aria-label="공유함">
- <div class="bh"><h2>공유함</h2><span class="shu" id="shu"></span></div>
+ <div class="bh"><h2>공유함</h2><span class="shu" id="shu"></span><button type="button" id="shwk" class="shm" hidden>주간 요약</button> <button type="button" id="shpm" class="shm" hidden>담당 파트 정하기</button></div>
  <div class="w shw" id="shdz">
   <textarea id="shb" rows="3" maxlength="4000" placeholder="공유할 내용 (카톡·메일 내용을 붙여넣어도 됩니다)"></textarea>
-  <div class="shrow"><label class="shp">＋ 파일 고르기<input type="file" id="shpick" multiple hidden></label><span class="hint">카톡·메일의 사진·파일을 이 화면에 끌어다 놓거나, 스크린샷을 복사해 Ctrl+V</span><select id="shln" aria-label="라인"><option value="">라인 선택 안 함</option></select><button type="button" id="shgo" disabled>공유하기</button></div>
+  <div class="shrow"><label class="shp">＋ 파일 고르기<input type="file" id="shpick" multiple hidden></label><span class="hint">카톡·메일의 사진·파일을 이 화면에 끌어다 놓거나, 스크린샷을 복사해 Ctrl+V</span><select id="shpt" aria-label="누가 볼지"><option value="">공용방 (모두)</option></select><select id="shln" aria-label="라인"><option value="">라인 선택 안 함</option></select><button type="button" id="shgo" disabled>공유하기</button></div>
+  <div class="shpp" id="shpp"></div>
   <div class="shq" id="shq"></div>
  </div>
- <input id="shs2" class="shsearch" placeholder="공유함 검색 (내용·파일 이름·올린 사람)" aria-label="공유함 검색">
+ <div class="shbar"><input id="shs2" class="shsearch" placeholder="공유함 검색 (내용·파일 이름·올린 사람·댓글)" aria-label="공유함 검색"><select id="shpf" aria-label="방 고르기"><option value="*">전체</option><option value="">공용방</option></select></div>
  <div id="shl2"></div>
 </section>
 <section class="view" id="v-tools" aria-label="유틸">
  <div class="bh"><h2>유틸</h2></div>
  <div class="tools">
+  <div class="w tl fmw" id="fmw"><div class="ic" style="background:#5a5650">양식</div><h3>회사 표준 양식</h3><p>누르면 최신 판이 엑셀·PPT로 바로 열립니다. 새 판을 올리면 판 번호·올린 사람·날짜가 남고, 예전 판도 받을 수 있습니다.</p><ul class="fml" id="fml"><li><small>불러오는 중…</small></li></ul></div>
   <div class="w tl"><div class="ic" style="background:#c06a00">W</div><h3>사진 증빙 워터마크</h3><p>사진에 날짜·시각·라인·메모를 찍고 크기를 줄입니다. 결과 그림을 길게 누르거나 오른쪽 클릭해 저장합니다. 사진은 서버에 올라가지 않습니다.</p><button class="open">열기</button>
    <div class="box"><input type="file" id="wf" accept="image/*" aria-label="사진 고르기"><select id="wl" aria-label="라인"></select><input id="wm" maxlength="80" placeholder="메모 (예: 비전 정지 대체 촬영)" aria-label="메모"><canvas id="wc" hidden></canvas><img id="wo" alt="워터마크 결과" hidden></div></div>
   <div class="w tl"><div class="ic" style="background:#14a38b">QR</div><h3>QR 만들기</h3><p>주소나 문구를 QR로 바꿉니다. 대차·설비 라벨용.</p><button class="open">열기</button>
@@ -333,7 +346,7 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.1'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.2'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -365,7 +378,7 @@ async function token(){if(!S||!S.access_token)throw new Error('LOGIN');
  if(Date.now()>S.expires_at-60000){refreshing=refreshing||fetch(CFG.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.refresh_token})}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error('LOGIN');setSession(j)}).finally(()=>refreshing=null);await refreshing}
  return S.access_token}
 // 서버 함수 중 인자 하나(p jsonb)로 받는 것은 {p:…}로 감싸서 보냄
-const P1=new Set(['office_home_save','office_board_save','office_share_save']);
+const P1=new Set(['office_home_save','office_board_save','office_share_save','office_share_comment_save','office_part_member_save','office_form_save','office_form_file_add']);
 async function rpc(fn,args){if(P1.has(fn))args={p:args||{}};const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
  const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}
  if(r.status===401)throw new Error('LOGIN');
@@ -444,35 +457,84 @@ let SH={items:[],used:0},shQ=[],shAt=0;const SHLIM=52428800,SHCAP=1073741824;
 const fsz=n=>n>=1048576?(n/1048576).toFixed(1)+'MB':Math.max(1,Math.round(n/1024))+'KB';
 const isImg=f=>/^image\/(png|jpe?g|gif|webp)$/.test(f.type||'');
 async function shLoad(force){if(!force&&Date.now()-shAt<30000)return;shAt=Date.now();try{SH=await rpc('office_share_list',{p_limit:80})||SH;shRender()}catch(e){fail(e)}}
-function shRender(){const box=$('shl2');if(!box)return;const q=($('shs2').value||'').trim().toLowerCase();
- const L=(SH.items||[]).filter(i=>!q||(i.body+' '+(i.line||'')+' '+i.by+' '+(i.files||[]).map(f=>f.name).join(' ')).toLowerCase().includes(q));
+function shRender(){const box=$('shl2');if(!box)return;const q=($('shs2').value||'').trim().toLowerCase(),pf=$('shpf')?.value??'*';shMeta();
+ const L=(SH.items||[]).filter(i=>(pf==='*'||(i.part||'')===pf)&&(!q||(i.body+' '+(i.line||'')+' '+i.by+' '+(i.files||[]).map(f=>f.name).join(' ')+' '+(i.comments||[]).map(c=>c.body).join(' ')).toLowerCase().includes(q)));
  $('shu').textContent=`저장 공간 ${fsz(SH.used||0)} / 1GB (무료 한도)`;$('shu').className='shu'+((SH.used||0)>SHCAP*.8?' bad':'');
- box.innerHTML=L.map(i=>`<article class="sh" data-id="${i.id}"><header><b>${esc(i.by||'')}</b><span>${md(i.at)} ${hm(i.at)}${i.line?' · '+esc(i.line):''}</span><button type="button" class="shm" data-to="${i.id}">내 일정·할 일에</button>${i.mine?`<button type="button" class="shx" data-del="${i.id}" aria-label="공유 내리기">내리기</button>`:''}</header>
-  ${i.body?`<p>${esc(i.body).replace(/\n/g,'<br>')}</p>`:''}
-  <div class="shf">${(i.files||[]).map((f,k)=>isImg(f)?`<button type="button" class="shi" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><img alt="${esc(f.name)}" data-src="${esc(f.path)}"></button>`:`<button type="button" class="shd" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><b>${esc((f.name.split('.').pop()||'').toUpperCase().slice(0,4))}</b><span>${esc(f.name)}<small>${fsz(f.size||0)} · 받기</small></span></button>`).join('')}</div></article>`).join('')||'<p class="empty">아직 공유한 것이 없습니다. 카톡·메일에서 사진이나 파일을 끌어다 놓아 보세요.</p>';
+ box.innerHTML=L.map(i=>`<article class="sh" data-id="${i.id}"><header><b>${esc(i.by||'')}</b><span>${md(i.at)} ${hm(i.at)}${i.line?' · '+esc(i.line):''}</span><em class="pt${i.part?'':' all'}">${esc(i.part||'공용방')}</em><button type="button" class="shm" data-to="${i.id}">내 일정·할 일에</button>${i.mine?`<button type="button" class="shx" data-del="${i.id}" aria-label="공유 내리기">내리기</button>`:''}</header>
+  ${i.body?`<p>${shAt2(esc(i.body)).replace(/\n/g,'<br>')}</p>`:''}
+  ${(i.mentions||[]).length?`<div class="mn">${i.mentions.map(m=>`<span class="${m.gone?'gone':m.done?'ok':''}">→ ${esc(m.name)} ${m.gone?'지움':m.done?'완료':'할 일로 받음'}</span>`).join('')}</div>`:''}
+  <div class="shf">${(i.files||[]).map((f,k)=>isImg(f)?`<button type="button" class="shi" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><img alt="${esc(f.name)}" data-src="${esc(f.path)}"></button>`:`<button type="button" class="shd" data-p="${esc(f.path)}" data-n="${esc(f.name)}"><b>${esc((f.name.split('.').pop()||'').toUpperCase().slice(0,4))}</b><span>${esc(f.name)}<small>${fsz(f.size||0)} · 받기</small></span></button>`).join('')}</div>
+  <div class="cm">${(i.comments||[]).length?`<ul>${i.comments.map(c=>`<li><b>${esc(c.by)}</b><span>${shAt2(esc(c.body))}</span><small>${md(c.at)} ${hm(c.at)}</small>${c.mine?`<button type="button" data-cx="${c.id}" aria-label="댓글 지우기">×</button>`:''}</li>`).join('')}</ul>`:''}<form data-cf="${i.id}"><input maxlength="1000" placeholder="댓글 (@이름 쓰면 그 사람 할 일로 감)" aria-label="댓글"><button type="submit">달기</button></form></div></article>`).join('')||'<p class="empty">아직 공유한 것이 없습니다. 카톡·메일에서 사진이나 파일을 끌어다 놓아 보세요.</p>';
  box.querySelectorAll('img[data-src]').forEach(im=>phURL('office-share',im.dataset.src).then(u=>im.src=u).catch(()=>{im.alt='불러오지 못함'}))}
-function shQueue(){const q=$('shq');q.innerHTML=shQ.map((f,k)=>`<span class="qf">${isImg(f)?'🖼':'📄'} ${esc(f.name)} <small>${fsz(f.size)}</small><button type="button" data-qk="${k}" aria-label="빼기">×</button></span>`).join('');$('shgo').disabled=!shQ.length&&!$('shb').value.trim()}
-function shAdd(files){for(const f of files){if(!f)continue;if(f.size>SHLIM){toast(`${f.name}: 50MB가 넘어 올릴 수 없습니다`);continue}if(shQ.length>=10){toast('한 번에 10개까지');break}
+function shQueue(){const q=$('shq');q.innerHTML=shQ.map((f,k)=>`<span class="qf${f._orig?' z':''}">${isImg(f)?'🖼':'📄'} ${esc(f.name)} <small>${f._orig?`원래 ${fsz(f._orig)} → <b>${fsz(f.size)}</b>로 줄여서 올라갑니다`:`${fsz(f.size)} 그대로 올라갑니다`}</small><button type="button" data-qk="${k}" aria-label="빼기">×</button></span>`).join('');
+ const o=shQ.reduce((a,f)=>a+(f._orig||f.size),0),n=shQ.reduce((a,f)=>a+f.size,0);if(shQ.length>1||shQ.some(f=>f._orig))q.insertAdjacentHTML('beforeend',`<span class="shz">합계 ${fsz(o)}${o>n?` → ${fsz(n)} (${Math.round((1-n/o)*100)}% 줄임)`:''}</span>`);
+ $('shgo').disabled=!shQ.length&&!$('shb').value.trim()}
+// 사진·스크린샷은 올리기 전에 긴 쪽 1920px, JPEG 품질 82%로 줄임. 줄인 게 더 작을 때만 바꿈. 엑셀·PPT·PDF 등은 원래 압축 파일이라 손대지 않음. 원본 파일(내 PC·카톡)은 그대로.
+async function shShrink(f){if(!/^image\/(png|jpe?g|webp)$/.test(f.type||'')||f.size<300*1024)return f;
+ try{const bmp=await createImageBitmap(f);const k=Math.min(1,1920/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));if(!b||b.size>=f.size*.9)return f;
+  const nf=new File([b],f.name.replace(/\.(png|jpe?g|webp)$/i,'')+'.jpg',{type:'image/jpeg'});nf._orig=f.size;return nf}catch(e){return f}}
+async function shAdd(files){for(const f of files){if(!f)continue;if(f.size>SHLIM){toast(`${f.name}: 50MB가 넘어 올릴 수 없습니다`);continue}if(shQ.length>=10){toast('한 번에 10개까지');break}
   const n=f.name&&f.name!=='image.png'?f.name:`캡처_${new Date().toISOString().slice(0,19).replace(/[-:T]/g,'')}.${(f.type.split('/')[1]||'png').replace('jpeg','jpg')}`;
-  shQ.push(new File([f],n,{type:f.type||'application/octet-stream'}))}shQueue();$('shb').focus()}
+  shQ.push(await shShrink(new File([f],n,{type:f.type||'application/octet-stream'})));shQueue()}shQueue();$('shb').focus()}
 async function shSend(){const body=$('shb').value.trim();if(!body&&!shQ.length)return;const b=$('shgo');b.disabled=true;b.textContent='올리는 중…';
  try{const me=D.me?.id,ts=Date.now(),files=[];
   for(let k=0;k<shQ.length;k++){const f=shQ[k];const ext=((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin').slice(0,8);const path=`s/${me}/${ts}_${k}.${ext}`;
    b.textContent=`올리는 중… ${k+1}/${shQ.length}`;
    const r=await fetch(`${CFG.url}/storage/v1/object/office-share/${path}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});
-   if(!r.ok)throw new Error(`${f.name} 올리기 실패 (${r.status})`);files.push({path,name:f.name.slice(0,120),size:f.size,type:f.type||''})}
-  await rpc('office_share_save',{body,line:$('shln').value,files});shQ=[];$('shb').value='';shQueue();toast('공유했습니다');await shLoad(true)}
+   if(!r.ok)throw new Error(`${f.name} 올리기 실패 (${r.status})`);files.push({path,name:f.name.slice(0,120),size:f.size,type:f.type||'',...(f._orig?{orig:f._orig}:{})})}
+  const o=shQ.reduce((a,f)=>a+(f._orig||f.size),0),n=shQ.reduce((a,f)=>a+f.size,0);
+  const r=await rpc('office_share_save',{body,line:$('shln').value,part:$('shpt').value,mention:true,files});shQ=[];$('shb').value='';shQueue();
+  toast('공유했습니다'+(o>n?` · ${fsz(o)} → ${fsz(n)}로 줄여 올림`:'')+((r?.mentions||[]).length?` · ${r.mentions.join(', ')} 할 일로 보냄`:''));await shLoad(true)}
  catch(e){fail(e)}finally{b.textContent='공유하기';b.disabled=!shQ.length&&!$('shb').value.trim()}}
+// @이름 강조, 방·사람 목록 채우기, 담당 파트 정하기(대표만)
+function shAt2(h){const ns=(SH.people||[]).map(p=>p.name).filter(Boolean).sort((a,b)=>b.length-a.length);ns.forEach(n=>{const e=esc(n);h=h.split('@'+e).join(`<b>@${e}</b>`)});return h}
+function shMeta(){const P=SH.parts||[];[['shpt',''],['shpf','*']].forEach(([id])=>{const s=$(id);if(s&&s.options.length<3)P.forEach(p=>s.add(new Option(p,p)))});
+ const me=SH.me||{};$('shpm').hidden=!me.admin;$('shwk').hidden=!me.admin;
+ const pp=(SH.people||[]).filter(p=>p.name&&p.name!==D?.me?.name);$('shpp').innerHTML=pp.length?`<span>이름 찍어 할 일로 보내기:</span>${pp.map(p=>`<button type="button" data-at="${esc(p.name)}">@${esc(p.name)}</button>`).join('')}`:''}
+async function shPM(){let L=[];try{L=await rpc('office_part_members')}catch(e){return fail(e)}const P=SH.parts||[];
+ const d=dlg(`<div class="info" style="grid-column:1/-1"><h3>담당 파트 정하기</h3><p class="ds">각자 자기 파트 자료와 공용방만 봅니다. '전체 보기'를 켜면 모든 파트를 봅니다. 대표는 늘 전체. 개인 일정·할 일은 파트와 상관없이 본인만 봅니다.</p>
+  <table class="pmt"><tr><th>로그인</th><th>이름 (@로 부를 이름)</th><th>파트</th><th>전체 보기</th><th></th></tr>${L.map(u=>`<tr data-u="${u.id}"><td>${esc(u.login||'')}</td><td><input type="text" maxlength="20" value="${esc(u.name||'')}"></td><td>${u.admin?'대표':`<select><option value="">없음 (공용방만)</option>${P.map(p=>`<option${p===u.part?' selected':''}>${esc(p)}</option>`).join('')}</select>`}</td><td>${u.admin?'늘 전체':`<input type="checkbox"${u.all?' checked':''}>`}</td><td><button type="button" data-sv>저장</button></td></tr>`).join('')}</table>
+  <p class="lk"><button type="button" data-close>닫기</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button>`);
+ d.querySelectorAll('[data-sv]').forEach(b=>b.onclick=async()=>{const tr=b.closest('tr');const nm=tr.querySelector('input[type=text]').value.trim();if(!nm){toast('이름을 넣어 주세요');return}
+  try{await rpc('office_part_member_save',{user_id:tr.dataset.u,name:nm,part:tr.querySelector('select')?.value||'',all:!!tr.querySelector('input[type=checkbox]')?.checked});b.textContent='저장됨';await shLoad(true)}catch(e){fail(e)}})}
+// 대표만: 한 주 동안 누가 무엇을 올렸고, 칸반에서 무엇이 끝났고 무엇이 밀렸는지
+async function shWeek(){let W;try{W=await rpc('office_week_summary',{p_days:7})}catch(e){return fail(e)}
+ const tr=(a)=>`<tr>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
+ dlg(`<div class="info wk" style="grid-column:1/-1"><h3>주간 요약 · ${md(W.from)} ~ ${md(W.to)}</h3>
+  <h4>사람별</h4><table><tr><th>이름</th><th>파트</th><th>공유</th><th>댓글</th><th>받은 할 일 (완료)</th><th>칸반 완료</th></tr>${(W.people||[]).map(p=>tr([esc(p.name),esc(p.part||'-'),p.shares,p.comments,`${p.got} (${p.got_done})`,p.cards_done])).join('')}</table>
+  <h4>칸반 끝난 것 ${(W.done||[]).length}건</h4>${(W.done||[]).length?`<ul>${W.done.map(b=>`<li>${esc(b.title)} <small>${esc(b.who||'')} ${b.line?'· '+esc(b.line):''} · ${md(b.at)}</small></li>`).join('')}</ul>`:'<p class="ds">없음</p>'}
+  <h4 class="late">기한 지난 칸반 ${(W.late||[]).length}건</h4>${(W.late||[]).length?`<ul>${W.late.map(b=>`<li class="late">${esc(b.title)} <small>${esc(b.who||'')} · 기한 ${md(b.due)} · ${esc(b.col||'')}</small></li>`).join('')}</ul>`:'<p class="ds">없음</p>'}
+  <h4>이틀 넘게 안 끝난 '이름 찍기' 할 일 ${(W.open_mentions||[]).length}건</h4>${(W.open_mentions||[]).length?`<ul>${W.open_mentions.map(m=>`<li>${esc(m.to)} ← ${esc(m.from)}: ${esc(m.body)} <small>${md(m.at)}</small></li>`).join('')}</ul>`:'<p class="ds">없음</p>'}
+  <h4>올라온 공유 ${(W.shares||[]).length}건</h4>${(W.shares||[]).length?`<ul>${W.shares.slice(0,30).map(x=>`<li>${esc(x.by)} · ${esc(x.part||'공용방')} · ${esc(x.body||'(파일)')}${x.files?` <small>파일 ${x.files}</small>`:''} <small>${md(x.at)}</small></li>`).join('')}</ul>`:'<p class="ds">없음</p>'}
+  <p class="lk"><button type="button" data-close>닫기</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button>`)}
+// 유틸: 회사 표준 양식 (파일은 Supabase 저장소 office-share, 판 이력은 office.form_files)
+let FM={forms:[]};
+async function fmLoad(){try{FM=await rpc('office_forms_list')||FM;fmRender()}catch(e){fail(e)}}
+function fmRender(){const ul=$('fml');if(!ul)return;
+ ul.innerHTML=(FM.forms||[]).map(f=>{const v=(f.files||[])[0];return `<li><b>${esc(f.name)}${f.docno?` <small>${esc(f.docno)}</small>`:''}</b>${v?`<small>${v.ver}판 · ${esc(v.by)} · ${md(v.at)}</small><button type="button" data-fo="${esc(v.path)}" data-n="${esc(v.name)}">열기</button>${f.files.length>1?`<button type="button" data-fh="${f.id}">예전 판</button>`:''}`:`<span class="no">원본 파일 아직 없음</span>`}${FM.admin?`<label class="shp">${v?'새 판 올리기':'파일 올리기'}<input type="file" data-fu="${f.id}" hidden accept=".xlsx,.xls,.xlsm,.ppt,.pptx,.doc,.docx,.pdf,.hwp,.hwpx"></label>`:''}</li>`}).join('')+(FM.admin?`<li><button type="button" id="fmadd">＋ 양식 추가</button></li>`:'')}
+(function fmInit(){const ul=$('fml');if(!ul)return;
+ ul.addEventListener('click',async e=>{const o=e.target.closest('[data-fo]');if(o){shGet(o.dataset.fo,o.dataset.n);return}
+  const h=e.target.closest('[data-fh]');if(h){const f=FM.forms.find(x=>x.id===+h.dataset.fh);dlg(`<div class="info" style="grid-column:1/-1"><h3>${esc(f.name)} 판 이력</h3><ul class="fml">${f.files.map(v=>`<li><b>${v.ver}판</b><small>${esc(v.by)} · ${md(v.at)} ${hm(v.at)} · ${fsz(v.size||0)}</small><button type="button" data-fo2="${esc(v.path)}" data-n="${esc(v.name)}">받기</button></li>`).join('')}</ul><p class="lk"><button type="button" data-close>닫기</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button>`).querySelectorAll('[data-fo2]').forEach(b=>b.onclick=()=>shGet(b.dataset.fo2,b.dataset.n));return}
+  if(e.target.id==='fmadd'){const n=prompt('양식 이름 (예: 작업표준서)');if(!n||!n.trim())return;const dn=prompt('문서번호 (없으면 비워 두세요. 예: MS-QC-05)')||'';try{await rpc('office_form_save',{name:n.trim(),docno:dn.trim()});await fmLoad();toast('양식 자리를 만들었습니다. 파일을 올려 주세요')}catch(x){fail(x)}}});
+ ul.addEventListener('change',async e=>{const id=e.target.dataset.fu;if(!id)return;const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>SHLIM){toast('50MB가 넘어 올릴 수 없습니다');return}
+  try{const ext=((f.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin').slice(0,8),path=`s/${D.me?.id}/${Date.now()}_0.${ext}`;
+   const r=await fetch(`${CFG.url}/storage/v1/object/office-share/${path}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':f.type||'application/octet-stream','x-upsert':'false'},body:f});
+   if(!r.ok)throw new Error(`올리기 실패 (${r.status})`);const k=await rpc('office_form_file_add',{form_id:+id,path,name:f.name.slice(0,120),size:f.size});await fmLoad();toast(`${k.ver}판으로 올렸습니다`)}catch(x){fail(x)}})})();
 async function shGet(path,name){try{const u=await phURL('office-share',path);const a=document.createElement('a');a.href=u;a.download=name||'file';document.body.appendChild(a);a.click();a.remove()}catch(e){toast(e.message)}}
 (function shInit(){const v=$('v-share');if(!v)return;
  $('shpick').addEventListener('change',e=>{shAdd([...e.target.files]);e.target.value=''});
- $('shb').addEventListener('input',shQueue);$('shgo').addEventListener('click',shSend);$('shs2').addEventListener('input',shRender);
+ $('shb').addEventListener('input',shQueue);$('shgo').addEventListener('click',shSend);$('shs2').addEventListener('input',shRender);$('shpf').addEventListener('change',shRender);$('shpm').addEventListener('click',shPM);$('shwk').addEventListener('click',shWeek);
+ $('shpp').addEventListener('click',e=>{const n=e.target.dataset.at;if(!n)return;const t=$('shb'),a=t.selectionStart??t.value.length,ins=(a&&!/\s$/.test(t.value.slice(0,a))?' ':'')+'@'+n+' ';t.value=t.value.slice(0,a)+ins+t.value.slice(a);t.focus();t.selectionStart=t.selectionEnd=a+ins.length;shQueue()});
+ $('shl2').addEventListener('submit',async e=>{const f=e.target.closest('[data-cf]');if(!f)return;e.preventDefault();const inp=f.querySelector('input'),t=inp.value.trim();if(!t)return;inp.disabled=true;
+  try{const r=await rpc('office_share_comment_save',{share_id:+f.dataset.cf,body:t});toast('댓글을 달았습니다'+((r?.mentions||[]).length?` · ${r.mentions.join(', ')} 할 일로 보냄`:''));await shLoad(true)}catch(x){inp.disabled=false;fail(x)}});
  $('shq').addEventListener('click',e=>{const k=e.target.dataset.qk;if(k!=null){shQ.splice(+k,1);shQueue()}});
  const dz=$('shdz');['dragenter','dragover'].forEach(ev=>v.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('over')}));
  ['dragleave','drop'].forEach(ev=>v.addEventListener(ev,e=>{e.preventDefault();if(ev==='dragleave'&&v.contains(e.relatedTarget))return;dz.classList.remove('over');if(ev==='drop')shAdd([...(e.dataTransfer?.files||[])])}));
  addEventListener('paste',e=>{if(location.hash!=='#share')return;const fs=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file').map(i=>i.getAsFile());if(!fs.length)return;e.preventDefault();shAdd(fs)});
  $('shl2').addEventListener('click',e=>{const tm=e.target.closest('[data-to]');if(tm){const it=(SH.items||[]).find(x=>x.id===+tm.dataset.to);if(it)toMine(it);return}const d=e.target.closest('[data-del]');if(d){const id=+d.dataset.del;act('office_share_delete',{p_id:id},'공유를 내렸습니다',()=>rpc('office_share_delete',{p_id:id,p_restore:true}).then(()=>shLoad(true))).then(()=>shLoad(true));return}
   const i=e.target.closest('.shi');if(i){phURL('office-share',i.dataset.p).then(u=>dlg(`<div><div class="pv"><div class="big"><img src="${u}" alt=""></div></div><div class="info"><h3>${esc(i.dataset.n)}</h3><p class="lk"><button type="button" id="shdl">내려받기</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button></div>`)).then(()=>{const b=$('shdl');if(b)b.onclick=()=>shGet(i.dataset.p,i.dataset.n)});return}
+  const cx=e.target.closest('[data-cx]');if(cx){const id=+cx.dataset.cx;rpc('office_share_comment_delete',{p_id:id}).then(()=>{toast('댓글을 지웠습니다',()=>rpc('office_share_comment_delete',{p_id:id,p_restore:true}).then(()=>shLoad(true)));return shLoad(true)}).catch(fail);return}
   const f=e.target.closest('.shd');if(f)shGet(f.dataset.p,f.dataset.n)})})();
 
 // ── 내 화면 꾸미기 · 내 일정/할 일 · 알림 친구 ──
@@ -501,7 +563,7 @@ function mine(){const now=Date.now();
  const E=H('event').filter(x=>x.meta?.d&&x.meta.d>=today()).map(x=>({k:'일정',x,at:evAt(x),t:!!x.meta.t}));
  const T=H('todo').filter(x=>!x.done).map(x=>({k:'할 일',x,at:tdAt(x),t:!!x.meta?.due}));
  const L=E.concat(T.filter(o=>o.at)).sort((a,b)=>a.at-b.at),N=T.filter(o=>!o.at);
- const li=o=>{const m=o.at?(o.at-now)/6e4:null,soon=m!=null&&m>-60&&m<=60;return `<li class="${soon?'soon':''}${m!=null&&m<0&&o.k==='할 일'?' over':''}">${o.k==='할 일'?`<input type="checkbox" data-td="${o.x.id}" aria-label="완료">`:'<span class="kk e">일정</span>'}<b>${o.at?when(o.at,o.t):'기한 없음'}</b><span>${esc(o.x.body)}</span><button data-mx2="${o.x.id}" aria-label="지우기">×</button></li>`};
+ const li=o=>{const m=o.at?(o.at-now)/6e4:null,soon=m!=null&&m>-60&&m<=60;return `<li class="${soon?'soon':''}${m!=null&&m<0&&o.k==='할 일'?' over':''}">${o.k==='할 일'?`<input type="checkbox" data-td="${o.x.id}" aria-label="완료">`:'<span class="kk e">일정</span>'}<b>${o.at?when(o.at,o.t):'기한 없음'}</b><span>${esc(o.x.body)}${o.x.meta?.mention?`<small class="fr">← ${esc(o.x.meta.by||'')} 공유함</small>`:''}</span><button data-mx2="${o.x.id}" aria-label="지우기">×</button></li>`};
  $('mnl').innerHTML=(L.map(li).join('')+N.map(li).join(''))||'<li class="em">일정·할 일이 없습니다</li>';
  const dn=H('todo').filter(x=>x.done).length;$('mnn').textContent='나만 보임';$('mnc').textContent=dn?`완료한 할 일 ${dn}건`:''}
 $('mnf').onsubmit=async e=>{e.preventDefault();const k=$('mnk').value,t=$('mnt').value.trim(),d=$('mnd').value,h=$('mnh').value;if(!t)return;
@@ -699,7 +761,7 @@ $('da').onchange=dcalc;$('db').onchange=dcalc;
 // ── 화면 전환·그리기 ──
 function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools','factory','share'].includes(v))v='home';
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
- document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}if(v==='share'){shLoad(true);const o=$('shln');if(o&&o.options.length<2)[...new Set(Object.keys(LINES()))].sort().forEach(l=>o.add(new Option(l,l)))}}
+ document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}if(v==='tools')fmLoad();if(v==='share'){shLoad(true);const o=$('shln');if(o&&o.options.length<2)[...new Set(Object.keys(LINES()))].sort().forEach(l=>o.add(new Option(l,l)))}}
 addEventListener('hashchange',route);
 function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(myPref()?.meta?.bg||pref.bg||'sky');stockW();badges()}
 
