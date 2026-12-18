@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src data: blob:; connect-src https://ettopqmqnjzktdfygtuz.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>M-INSIGHT 분석센터 · 엠솔루션</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* 현황판(index.html)과 같은 색·글꼴·카드 모양을 그대로 씀 */
+:root{color-scheme:light dark;--card:light-dark(#fff,rgba(28,30,38,.96));--ink:light-dark(#15171c,#eceef3);--sub:light-dark(#646a76,#a3a9b6);--soft:light-dark(#f1f2f5,#2a2d37);--line:light-dark(#e3e5ea,#3a3e4a);--acc:#14a38b;--red:light-dark(#d33a2c,#ff7b6c);--org:light-dark(#c06a00,#ffb35c)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:15px/1.5 Pretendard,'Noto Sans KR','Malgun Gothic',system-ui,sans-serif;background:light-dark(#e7e8ea,#1d1f24);min-height:100vh}
+button{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:10px;min-height:40px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button.pri{background:var(--acc);color:#fff;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:inherit;background:var(--soft);border:1px solid transparent;border-radius:10px;min-height:44px;padding:6px 12px;width:100%}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+a{color:inherit}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:3}
+.top h1{margin:0;font-size:18px}
+.top .st{font-size:12px;color:var(--sub)}
+.top .sp{flex:1}
+.top a.back{font-size:13px;text-decoration:none;background:var(--soft);border-radius:10px;padding:8px 12px}
+main{padding:18px 20px 60px;max-width:1240px;margin:0 auto;display:grid;gap:14px}
+.w{background:var(--card);border-radius:18px;padding:14px 16px;box-shadow:0 6px 24px rgba(20,20,40,.08)}
+.w>h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.w>h3 .k{font-size:11px;font-weight:700;color:var(--sub);background:var(--soft);padding:2px 8px;border-radius:999px}
+.w>h3 .r{margin-left:auto;font-weight:500;font-size:13px;color:var(--sub)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.f label{display:grid;gap:4px;font-size:13px;color:var(--sub)}
+.f label small{font-size:11px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chips button{min-height:36px;font-size:14px}
+.chips button.on{background:var(--ink);color:var(--card)}
+.modes{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.mode{display:grid;gap:2px;text-align:left;padding:10px 12px;border:2px solid transparent;border-radius:12px;background:var(--soft);min-height:72px}
+.mode b{font-size:14px}
+.mode small{font-size:12px;color:var(--sub)}
+.mode.on{border-color:var(--acc);background:var(--card)}
+.mode .bd{justify-self:start;font-size:11px;padding:0 7px;border-radius:999px;background:var(--card);color:var(--sub);margin-top:2px}
+.mode.off .bd{color:var(--org)}
+.src{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:13px}
+.src li{display:flex;gap:8px;align-items:baseline;border-bottom:1px dashed var(--line);padding:3px 0}
+.src li b{font-weight:600}
+.src li span{margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.src li.no span{color:var(--org)}
+.note{font-size:12px;color:var(--sub);margin:6px 0 0}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar .meta{font-size:13px;color:var(--sub);margin-right:auto}
+.bar .meta b{color:var(--ink);font-variant-numeric:tabular-nums}
+#pv{width:100%;min-height:340px;font:13px/1.45 ui-monospace,Consolas,'D2Coding',monospace;white-space:pre;overflow:auto;background:var(--soft);border-radius:10px;padding:10px;margin:10px 0 0}
+.hist{width:100%;border-collapse:collapse;font-size:13px}
+.hist th,.hist td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.hist th{font-weight:600;color:var(--sub);font-size:12px}
+.hist td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.hist input[type=checkbox]{width:20px;height:20px;min-height:0}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cmp>div{background:var(--soft);border-radius:10px;padding:10px;font-size:13px;white-space:pre-wrap;max-height:520px;overflow:auto}
+.cmp h4{margin:0 0 6px;font-size:13px}
+@media(max-width:860px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.gate{max-width:440px;margin:12vh auto;text-align:center}
+.gate .w{padding:28px}
+.gate a.btn{display:inline-block;margin-top:12px;background:#15171c;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#15171c;color:#fff;padding:10px 16px;border-radius:12px;z-index:9;font-size:14px;max-width:92vw}
+.toast.err{background:var(--red)}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px}
+.chk input{width:20px;height:20px;min-height:0}
+</style>
+</head>
+<body>
+<div class="gate" id="gate" hidden><div class="w"><h2 style="margin:0 0 8px">M-INSIGHT 분석센터</h2><p id="gmsg" style="margin:0;color:var(--sub)">오피스 계정으로 로그인해야 볼 수 있습니다.</p><a class="btn" href="office.html?next=home">로그인하러 가기</a></div></div>
+
+<div id="app" hidden>
+<header class="top">
+ <a class="back" href="./">← 현황판</a>
+ <h1>M-INSIGHT 분석센터</h1><span class="st" id="st">불러오는 중…</span>
+ <div class="sp"></div>
+ <span class="st">대표 전용 · 외부로 자동 전송 없음</span>
+</header>
+<main>
+ <div class="two">
+  <section class="w" aria-label="뽑을 조건">
+   <h3><span class="k">1</span>뽑을 조건</h3>
+   <div class="chips" id="per" role="group" aria-label="기간">
+    <button type="button" data-p="0">오늘</button><button type="button" data-p="7">7일</button><button type="button" data-p="30" class="on">30일</button><button type="button" data-p="m0">이번 달</button><button type="button" data-p="m1">지난 달</button><button type="button" data-p="all">전체</button>
+   </div>
+   <div class="f">
+    <label>시작일<input type="date" id="fr"></label>
+    <label>끝일<input type="date" id="to"></label>
+    <label>사업장<select id="site" disabled><option>전체</option></select><small>합덕·순성 구분 미연동</small></label>
+    <label>부서<select id="dept"><option value="품질">품질</option><option disabled>안전 (다음 단계)</option><option disabled>생산 (미연동)</option><option disabled>자재 (미연동)</option><option disabled>경영 (미연동)</option></select></label>
+    <label>라인<select id="line"><option value="">전체 라인</option></select></label>
+    <label>차종<select id="veh"><option value="">전체 차종</option></select></label>
+    <label>공정<select id="proc" disabled><option>전체</option></select><small>공정명 기록 없음 (미연동)</small></label>
+   </div>
+   <label class="chk"><input type="checkbox" id="cust" checked>고객사 이름도 '고객사'로 가리기</label>
+  </section>
+  <section class="w" aria-label="데이터 연동 현황">
+   <h3><span class="k">현황</span>지금 뽑을 수 있는 데이터<span class="r" id="srcat"></span></h3>
+   <ul class="src" id="src"></ul>
+   <p class="note">미연동 항목은 만들어 넣지 않고 AI에게도 '없음'으로 알려 줍니다.</p>
+  </section>
+ </div>
+
+ <section class="w" aria-label="분석 모드">
+  <h3><span class="k">2</span>분석 모드<span class="r">공통 지침은 늘 맨 앞에 붙습니다</span></h3>
+  <div class="modes" id="modes"></div>
+  <label id="freebox" hidden style="display:grid;gap:4px;margin-top:10px;font-size:13px;color:var(--sub)">AI에게 물을 내용<textarea id="freeq" maxlength="2000" placeholder="예: 11월에 GN7 라인 기록이 늘어난 이유와 먼저 손볼 곳"></textarea></label>
+ </section>
+
+ <section class="w" aria-label="미리보기와 내보내기">
+  <h3><span class="k">3</span>미리보기 · 복사 · 내려받기</h3>
+  <div class="bar">
+   <span class="meta" id="pm">조건을 고르고 '데이터 뽑기'를 누르세요.</span>
+   <button type="button" class="pri" id="go">데이터 뽑기</button>
+   <button type="button" id="cp" disabled>지침 포함 복사</button>
+   <button type="button" id="dtxt" disabled>TXT</button>
+   <button type="button" id="dmd" disabled>MD</button>
+   <button type="button" id="dcsv" disabled>CSV</button>
+  </div>
+  <p class="note" id="mk"></p>
+  <pre id="pv" hidden></pre>
+ </section>
+
+ <section class="w" aria-label="AI 결과 붙이기">
+  <h3><span class="k">4</span>AI 결과 붙이기<span class="r" id="rfor"></span></h3>
+  <div class="f">
+   <label>어느 분석의 결과인지<select id="rrun"></select></label>
+   <label>AI<select id="rai"><option>Claude</option><option>ChatGPT</option><option>기타</option></select></label>
+  </div>
+  <label style="display:grid;gap:4px;margin-top:10px;font-size:13px;color:var(--sub)">AI가 준 답을 그대로 붙여 넣기<textarea id="rtx" style="min-height:200px"></textarea></label>
+  <div class="bar" style="margin-top:8px"><span class="meta">저장하면 이력에 남고, 나중에 다른 결과와 나란히 비교할 수 있습니다.</span><button type="button" class="pri" id="rsv">결과 저장</button></div>
+  <div id="kb" hidden style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+   <div class="f">
+    <label style="grid-column:1/-1">칸반에 올릴 개선 업무 (한 줄)<input type="text" id="kt" maxlength="300"></label>
+    <label>담당<input type="text" id="kw" maxlength="20" placeholder="비워 두면 미정"></label>
+    <label>라인<input type="text" id="kl" maxlength="40"></label>
+    <label>기한<input type="date" id="kd"></label>
+   </div>
+   <div class="bar" style="margin-top:8px"><span class="meta">칸반 [접수]에 올라갑니다. 칸반은 생산관리도 봅니다.</span><button type="button" id="kgo">칸반에 올리기</button></div>
+  </div>
+ </section>
+
+ <section class="w" aria-label="분석 이력">
+  <h3><span class="k">이력</span>지난 분석<span class="r">두 개를 골라 비교</span></h3>
+  <div style="overflow-x:auto"><table class="hist"><thead><tr><th></th><th>뽑은 때</th><th>모드</th><th>조건</th><th>건수</th><th>AI</th><th>결과</th><th>칸반</th></tr></thead><tbody id="hb"></tbody></table></div>
+  <div class="bar" style="margin-top:8px"><span class="meta" id="hm"></span><button type="button" id="cmpgo" disabled>골라서 비교</button></div>
+  <div class="cmp" id="cmp" hidden style="margin-top:10px"></div>
+ </section>
+</main>
+</div>
+
+<script>
+'use strict';
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,version:'insight-0.1'};
+
+// 대표님 요청서의 공통 지침 (한 글자도 바꾸지 않음)
+const GUIDE='당신은 자동차 부품 제조업 전문 경영컨설턴트이자 품질·생산·안전관리 전문가입니다.\n\n주식회사 엠솔루션의 최우선 경영 목표는 합법적이고 지속 가능한 이윤 창출과 현금흐름 개선입니다.\n\n제공된 데이터를 기반으로 다음 내용을 분석하십시오.\n1. 핵심 문제점 및 이상징후\n2. 반복 발생 문제와 근본원인\n3. 잠재적 품질·안전·경영 리스크\n4. 예상 손실 및 비용절감 가능성\n5. 즉각적인 조치사항\n6. 중장기 개선대책\n7. 개선 이후 발생할 수 있는 2차·3차 영향\n8. 현재 경영진이 놓치고 있는 문제\n9. 기존 판단에 대한 비판적 검토 및 대안\n10. 개선 효과를 검증할 수 있는 관리지표\n사실과 추정을 명확히 구분하고 데이터가 부족하면 부족한 항목을 명시하십시오. 근거 없는 수치 생성과 무조건적인 긍정은 금지합니다. 모든 개선안은 실행 우선순위와 기대효과를 함께 제시하십시오.';
+
+// 9개 모드: on=지금 뽑을 수 있음, next=다음 단계(데이터는 있음), no=미연동
+const MODES=[
+ {k:'quality',n:'품질 분석',s:'현장 기록·반복 이슈·안전부품 측정값',st:'on',
+  focus:'품질 현장 기록(불량, 안전부품 점검, 변동점, 경험·노하우)을 분석하십시오. 라인·차종별로 몰리는 곳, 같은 문제가 되풀이되는 곳, 4M 변동과 불량의 연결, 안전부품 측정값이 공차 안에서 한쪽으로 치우쳐 있는지를 보십시오. LOT·협력사는 현장 글에 적힌 경우에만 다루십시오. 근본원인은 왜-왜 분석(5Why)과 8D 관점으로, 우선순위는 파레토 관점으로 정리하십시오.'},
+ {k:'change',n:'변동점 분석',s:'4M 변동 기록과 그 뒤의 이상',st:'on',
+  focus:'4M(사람·설비·자재·방법) 변동점 기록을 중심으로, 변동 이후 같은 라인·차종에서 이상이 생겼는지, 변동점 관리가 빠졌을 가능성이 있는 곳을 분석하십시오.'},
+ {k:'free',n:'자유 분석',s:'묻고 싶은 것을 직접 적기',st:'on',focus:''},
+ {k:'safety',n:'안전 분석',s:'TBM·순찰·위험성평가',st:'next',why:'데이터는 있음 · 품질 시범 확인 뒤 붙임'},
+ {k:'exec',n:'종합 경영진단',s:'품질·안전·생산·원가 묶음',st:'no',why:'생산·원가 미연동'},
+ {k:'prod',n:'생산 분석',s:'생산량·정지시간',st:'no',why:'생산 실적 미연동'},
+ {k:'mat',n:'자재 분석',s:'입출고·재고',st:'no',why:'자재 입출고 미연동'},
+ {k:'loss',n:'손실비용 분석',s:'불량·정지 손실 금액',st:'no',why:'원가·손익 미연동 (엑셀에만 있음)'},
+ {k:'std',n:'표준서 분석',s:'작업표준서·관리계획서',st:'no',why:'표준서 0건'}];
+const NOTLINKED=['생산 수량·정지 시간 (생산 실적 미연동)','불량 수량·불량률 (기록에 수량 칸이 비어 있고 생산 수량이 없음)','공정명 (기록에 공정 칸이 비어 있음)','협력사 (협력사 칸이 비어 있음, 현장 글에 적힌 경우만 있음)','비용·손익 금액 (원가 자료는 DB에 없음)','사업장 구분 합덕·순성 (구분 칸 없음)','자재 입출고, 표준서'];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const mdt=s=>{const d=new Date(s);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function toast(m,err){document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast'+(err?' err':'');d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),err?6000:3200)}
+
+// ── 인증·통신: 현황판과 같은 로그인 세션(sessionStorage mso_s) ──
+let S=null;try{S=JSON.parse(sessionStorage.getItem('mso_s')||'null')}catch(e){S=null}
+function setSession(j){const old=S||{};S={...old,access_token:j.access_token,refresh_token:j.refresh_token,expires_at:Date.now()+(j.expires_in||3600)*1000};sessionStorage.setItem('mso_s',JSON.stringify(S))}
+function gate(m){$('app').hidden=true;$('gate').hidden=false;if(m)$('gmsg').textContent=m}
+let refreshing=null;
+async function token(){if(!S||!S.access_token)throw new Error('LOGIN');
+ if(Date.now()>S.expires_at-60000){refreshing=refreshing||fetch(CFG.url+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.refresh_token})}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error('LOGIN');setSession(j)}).finally(()=>refreshing=null);await refreshing}
+ return S.access_token}
+const P1=new Set(['office_insight_extract','office_insight_run_save','office_board_save']);
+async function rpc(fn,args){if(P1.has(fn))args={p:args||{}};const r=await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':'application/json'},body:JSON.stringify(args||{})});
+ const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch(e){j=t}
+ if(r.status===401)throw new Error('LOGIN');
+ if(!r.ok){const m=(j&&(j.message||j.error))||('요청 실패 '+r.status);if(/MFA_REQUIRED/.test(m))throw new Error('MFA');if(/Unauthorized|42501/.test(m)||j?.code==='42501')throw new Error('NOAUTH');throw new Error(m)}
+ return j}
+function fail(e){if(e.message==='LOGIN')return gate('로그인이 필요합니다. 오피스 계정으로 로그인한 뒤 현황판에서 다시 들어오세요.');if(e.message==='MFA')return gate('2단계 인증이 필요합니다. 오피스에서 다시 로그인하세요.');if(e.message==='NOAUTH')return gate('대표 전용 화면입니다. 이 계정은 볼 수 없습니다.');if(e.message==='MODE_NOT_LINKED')return toast('이 모드는 아직 데이터가 연동되지 않았습니다',1);toast(e.message,1)}
+let lastAct=Date.now();['click','keydown','touchstart'].forEach(e=>addEventListener(e,()=>lastAct=Date.now(),{passive:true}));
+setInterval(()=>{if(S&&Date.now()-lastAct>CFG.idleMinutes*60000){S=null;sessionStorage.removeItem('mso_s');gate('오래 쓰지 않아 로그아웃되었습니다.')}},30000);
+
+// ── 상태 ──
+let M=null,mode='quality',X=null,OUT=null,RUN=null,BOARD=null;
+
+function period(p){const t=new Date();let f=new Date(t),e=new Date(t);
+ if(p==='0'){}else if(p==='7')f.setDate(t.getDate()-6);else if(p==='30')f.setDate(t.getDate()-29);
+ else if(p==='m0')f=new Date(t.getFullYear(),t.getMonth(),1);
+ else if(p==='m1'){f=new Date(t.getFullYear(),t.getMonth()-1,1);e=new Date(t.getFullYear(),t.getMonth(),0)}
+ else if(p==='all'){const s=(M?.sources||[]).find(x=>x.key==='sf');f=s?.from?new Date(s.from+'T00:00'):new Date(t.getFullYear(),0,1)}
+ $('fr').value=ymd(f);$('to').value=ymd(e)}
+$('per').onclick=e=>{const b=e.target.closest('button');if(!b)return;[...$('per').children].forEach(x=>x.classList.toggle('on',x===b));period(b.dataset.p);stale()};
+['fr','to'].forEach(i=>$(i).onchange=()=>{[...$('per').children].forEach(x=>x.classList.remove('on'));stale()});
+['line','veh','cust','freeq'].forEach(i=>$(i).addEventListener('input',stale));
+
+function drawModes(){$('modes').innerHTML=MODES.map(m=>`<button type="button" class="mode${m.k===mode?' on':''}${m.st==='on'?'':' off'}" data-k="${m.k}"${m.st==='on'?'':' disabled'} aria-pressed="${m.k===mode}"><b>${esc(m.n)}</b><small>${esc(m.s)}</small>${m.st==='on'?'':`<span class="bd">${m.st==='next'?'다음 단계':'미연동'} · ${esc(m.why)}</span>`}</button>`).join('');$('freebox').hidden=mode!=='free'}
+$('modes').onclick=e=>{const b=e.target.closest('button.mode');if(!b||b.disabled)return;mode=b.dataset.k;drawModes();stale()};
+
+function drawMeta(){const S2=M.sources||[];
+ $('src').innerHTML=S2.map(s=>`<li><b>${esc(s.name)}</b>${s.key==='tbm'||s.key==='patrol'?' <small style="color:var(--sub)">(안전 · 다음 단계)</small>':''}<span>${Number(s.n).toLocaleString()}건${s.from?` · ${s.from.slice(5).replace('-','/')}~${s.to.slice(5).replace('-','/')}`:''}</span></li>`).join('')+NOTLINKED.map(n=>`<li class="no"><b>${esc(n.split(' (')[0])}</b><span>미연동</span></li>`).join('');
+ $('srcat').textContent=mdt(M.now)+' 기준';
+ const fill=(id,arr)=>{const s=$(id),v=s.value;s.innerHTML=s.options[0].outerHTML+(arr||[]).slice().sort().map(x=>`<option>${esc(x)}</option>`).join('');s.value=v};
+ fill('line',M.lines);fill('veh',M.vehicles);drawHist()}
+
+async function load(){try{M=await rpc('office_insight_meta');$('gate').hidden=true;$('app').hidden=false;$('st').textContent='품질 시범판';drawMeta()}catch(e){fail(e)}}
+
+// ── 글 만들기 ──
+const one=s=>String(s??'').replace(/\r/g,'').replace(/\s*\n\s*/g,' / ').trim();
+const cell=s=>one(s).replace(/\|/g,'｜');
+function heads(){const m=MODES.find(x=>x.k===mode),c=X;
+ const cond=[`기간: ${c.from} ~ ${c.to}`,'사업장: 전체 (합덕·순성 구분 미연동)','부서: 품질',`라인: ${c.line||'전체'}`,`차종: ${c.vehicle||'전체'}`,'공정: 전체 (공정명 기록 없음)',`뽑은 때: ${mdt(new Date())}`,`건수: 현장 기록 ${c.counts.events}건, 반복 이슈 ${c.counts.cases}건, 안전부품 측정값 ${c.counts.checks}건`];
+ const focus=mode==='free'?($('freeq').value.trim()||'위 데이터에서 경영진이 먼저 봐야 할 것을 정리하십시오.'):m.focus;
+ const mask=['사람 이름은 작업자A, 작업자B처럼 바꿨고, 이름+직함은 ○○과장처럼 가렸습니다.',c.mask_customer?'고객사 이름은 \'고객사\'로 바꿨습니다.':'고객사 이름은 그대로 두었습니다.','전화번호는 지웠습니다.','빠진 것: '+(c.excluded||[]).join(', ')+'. 사진은 장수만 넣었습니다.'];
+ return {m,cond,focus,mask}}
+function build(){const c=X,h=heads(),E=c.events||[],C=c.cases||[],K=c.checks||[];
+ const md=[];md.push(`# 엠솔루션 ${h.m.n} 요청`,'','## 분석 지침',GUIDE,'','## 이번 분석의 초점',h.focus,'','## 데이터 조건',...h.cond.map(x=>'- '+x),'','## 이 데이터에 없는 항목 (미연동, 추정해서 채우지 마십시오)',...NOTLINKED.map(x=>'- '+x),'','## 가림 처리',...h.mask.map(x=>'- '+x),'');
+ md.push(`## 1. 현장 기록 (${E.length}건)`,'구분 설명: 불량 / 안전부품 점검 / 변동점(4M) / 경험·노하우. 지시처는 그 일을 시킨 쪽(고객사·원청·자체).','','| 번호 | 일시 | 구분 | 라인 | 차종 | 4M | 지시처 | 현장 내용 | 정리된 설명 | 우리 의견 | 반복이슈 | 사진 | 메모 |','|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+ E.forEach(e=>md.push(`| ${e.no} | ${e.at} | ${cell(e.kind)} | ${cell(e.line)} | ${cell(e.vehicle)} | ${cell(e.four_m)} | ${cell(e.directive)} | ${cell(e.text)} | ${cell(e.desc)} | ${cell(e.opinion)} | ${e.case_no??''} | ${e.photos||0} | ${cell((e.notes||[]).join(' // '))} |`));
+ md.push('',`## 2. 반복 이슈 (${C.length}건)`,'','| 번호 | 제목 | 라인 | 차종 | 상태 | 처음 | 마지막 | 반복 횟수 |','|---|---|---|---|---|---|---|---|');
+ C.forEach(x=>md.push(`| ${x.case_no} | ${cell(x.title)} | ${cell(x.line)} | ${cell(x.vehicle)} | ${cell(x.status)} | ${x.first||''} | ${x.last||''} | ${x.recur??''} |`));
+ md.push('',`## 3. 안전부품 측정값 (${K.length}건)`,'','| 기록 번호 | 항목 | 단위 | 하한 | 상한 | 기준 | 측정값 | 판정 |','|---|---|---|---|---|---|---|---|');
+ K.forEach(x=>md.push(`| ${x.no} | ${cell(x.item)} | ${cell(x.unit)} | ${x.low??''} | ${x.high??''} | ${cell(x.nominal)} | ${x.value??''} | ${cell(x.judge)} |`));
+ const MD=md.join('\n');
+ const tx=[];tx.push(`[엠솔루션 ${h.m.n} 요청]`,'','■ 분석 지침',GUIDE,'','■ 이번 분석의 초점',h.focus,'','■ 데이터 조건',...h.cond.map(x=>'- '+x),'','■ 이 데이터에 없는 항목 (미연동, 추정해서 채우지 마십시오)',...NOTLINKED.map(x=>'- '+x),'','■ 가림 처리',...h.mask.map(x=>'- '+x),'',`■ 1. 현장 기록 (${E.length}건)`);
+ E.forEach(e=>{tx.push('',`[${e.no}] ${e.at} · ${one(e.kind)} · ${one(e.line)||'라인 없음'} · ${one(e.vehicle)||'차종 없음'}${e.four_m?' · 4M '+one(e.four_m):''}${e.directive?' · 지시 '+one(e.directive):''}${e.case_no?' · 반복이슈 '+e.case_no:''} · 사진 ${e.photos||0}장`);if(e.text)tx.push('  현장 내용: '+one(e.text));if(e.desc)tx.push('  정리된 설명: '+one(e.desc));if(e.opinion)tx.push('  우리 의견: '+one(e.opinion));(e.notes||[]).forEach(n=>tx.push('  메모: '+one(n)))});
+ tx.push('',`■ 2. 반복 이슈 (${C.length}건)`);C.forEach(x=>tx.push(`- [${x.case_no}] ${one(x.title)} · ${one(x.line)} · ${one(x.vehicle)} · ${one(x.status)} · ${x.first}~${x.last} · 반복 ${x.recur??''}회`));
+ tx.push('',`■ 3. 안전부품 측정값 (${K.length}건)`);K.forEach(x=>tx.push(`- 기록 ${x.no} · ${one(x.item)} · 측정 ${x.value??''}${one(x.unit)} (기준 ${one(x.nominal)}, ${x.low??''}~${x.high??''}) · ${one(x.judge)}`));
+ const TXT=tx.join('\n');
+ const q=s=>{s=String(s??'');return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const cv=[];[...GUIDE.split('\n').filter(Boolean).map(x=>'# '+x),'# 초점: '+one(h.focus),...h.cond.map(x=>'# '+x),'# 미연동: '+NOTLINKED.join('; '),'# 가림: '+h.mask.join(' ')].forEach(x=>cv.push(q(x)));
+ cv.push(['번호','일시','구분','라인','차종','4M','지시처','현장 내용','정리된 설명','우리 의견','반복이슈','사진','메모'].join(','));
+ E.forEach(e=>cv.push([e.no,e.at,e.kind,e.line,e.vehicle,e.four_m,e.directive,one(e.text),one(e.desc),one(e.opinion),e.case_no??'',e.photos||0,(e.notes||[]).map(one).join(' // ')].map(q).join(',')));
+ const CSV='\ufeff'+cv.join('\r\n');
+ return {MD,TXT,CSV}}
+
+async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,8).map(x=>x.toString(16).padStart(2,'0')).join('')}
+function cond(){return {from:X.from,to:X.to,line:X.line||'',vehicle:X.vehicle||'',mask_customer:X.mask_customer,q:mode==='free'?$('freeq').value.trim().slice(0,300):''}}
+function stale(){if(!OUT)return;OUT=null;RUN=null;['cp','dtxt','dmd','dcsv'].forEach(i=>$(i).disabled=true);$('pm').textContent='조건이 바뀌었습니다. 다시 뽑아 주세요.';$('pv').hidden=true;$('mk').textContent=''}
+
+$('go').onclick=async()=>{const b=$('go');b.disabled=true;b.textContent='뽑는 중…';
+ try{X=await rpc('office_insight_extract',{from:$('fr').value,to:$('to').value,line:$('line').value,vehicle:$('veh').value,mode,mask_customer:$('cust').checked});
+  OUT=build();RUN=null;const kb=new Blob([OUT.MD]).size/1024;
+  $('pm').innerHTML=`현장 기록 <b>${X.counts.events}</b>건 · 반복 이슈 <b>${X.counts.cases}</b>건 · 측정값 <b>${X.counts.checks}</b>건 · 글 크기 <b>${kb.toFixed(1)}</b>KB`;
+  $('mk').textContent='가림: 사람 이름 → 작업자A·B, 이름+직함 → ○○직함'+(X.mask_customer?', 고객사 이름 → 고객사':'')+', 전화번호 삭제. 빠진 것: '+X.excluded.join(', ')+'.'+(kb>200?' 글이 길어 AI 한 번에 다 안 들어갈 수 있으니 기간을 줄이는 쪽을 권합니다.':'');
+  $('pv').textContent=OUT.MD;$('pv').hidden=false;['cp','dtxt','dmd','dcsv'].forEach(i=>$(i).disabled=!X.counts.events);if(!X.counts.events)toast('이 조건에는 기록이 없습니다')}
+ catch(e){fail(e)}finally{b.disabled=false;b.textContent='데이터 뽑기'}};
+
+// 내보낼 때마다 이력 한 줄 (같은 뽑기에서 여러 번 내보내면 한 줄만)
+async function logRun(fmt){if(RUN)return RUN;const t=OUT.MD;try{const r=await rpc('office_insight_run_save',{mode,cond:{...cond(),fmt},rows:X.counts.events+X.counts.cases+X.counts.checks,bytes:new Blob([t]).size,hash:await sha(t)});RUN=r.id;M=await rpc('office_insight_meta');drawHist();$('rrun').value=String(RUN)}catch(e){fail(e)}return RUN}
+function dl(text,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const fname=ext=>`엠솔_${MODES.find(m=>m.k===mode).n.replace(/\s/g,'')}_${X.from}_${X.to}${X.line?'_'+X.line.replace(/[^\w가-힣]/g,''):''}.${ext}`;
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText(OUT.MD);toast('지침과 데이터를 복사했습니다. ChatGPT나 Claude 대화창에 붙여 넣으세요.');logRun('copy')}catch(e){toast('복사가 막혔습니다. MD로 내려받아 주세요.',1)}};
+$('dtxt').onclick=()=>{dl(OUT.TXT,fname('txt'),'text/plain;charset=utf-8');logRun('txt')};
+$('dmd').onclick=()=>{dl(OUT.MD,fname('md'),'text/markdown;charset=utf-8');logRun('md')};
+$('dcsv').onclick=()=>{dl(OUT.CSV,fname('csv'),'text/csv;charset=utf-8');logRun('csv')};
+
+// ── 결과 붙이기·칸반 ──
+const runs=()=>M?.runs||[];
+const modeName=k=>(MODES.find(m=>m.k===k)||{}).n||k;
+const condTxt=c=>`${(c.from||'').slice(5)}~${(c.to||'').slice(5)}${c.line?' · '+c.line:''}${c.vehicle?' · '+c.vehicle:''}`;
+function drawHist(){const R=runs();
+ $('rrun').innerHTML=R.length?R.map(r=>`<option value="${r.id}">${mdt(r.at)} · ${esc(modeName(r.mode))} · ${esc(condTxt(r.cond||{}))}${r.result?' · 결과 있음':''}</option>`).join(''):'<option value="">먼저 데이터를 복사하거나 내려받으세요</option>';
+ if(RUN)$('rrun').value=String(RUN);showRun();
+ $('hb').innerHTML=R.length?R.map(r=>`<tr><td><input type="checkbox" data-c="${r.id}" aria-label="비교할 분석 고르기"></td><td class="n">${mdt(r.at)}</td><td>${esc(modeName(r.mode))}</td><td>${esc(condTxt(r.cond||{}))}${r.cond?.q?'<br><small>'+esc(r.cond.q)+'</small>':''}</td><td class="n">${r.rows??''}</td><td>${esc(r.ai||'')}</td><td>${r.result?mdt(r.result_at):'<span style="color:var(--sub)">없음</span>'}</td><td>${r.board?'올림':''}</td></tr>`).join(''):'<tr><td colspan="8" style="color:var(--sub)">아직 없음</td></tr>';
+ $('hm').textContent=R.length?`최근 ${R.length}건`:''}
+function cur(){return runs().find(r=>String(r.id)===$('rrun').value)}
+function showRun(){const r=cur();$('rtx').value=r?.result||'';if(r?.ai)$('rai').value=r.ai;$('rfor').textContent=r?`${modeName(r.mode)} · ${condTxt(r.cond||{})}`:'';$('kb').hidden=!r?.result;$('kl').value=r?.cond?.line||'';if(r?.board){$('kgo').disabled=true;$('kgo').textContent='칸반에 올림'}else{$('kgo').disabled=false;$('kgo').textContent='칸반에 올리기'}}
+$('rrun').onchange=showRun;
+$('rsv').onclick=async()=>{const r=cur(),t=$('rtx').value.trim();if(!r)return toast('먼저 데이터를 복사하거나 내려받으세요',1);if(!t)return toast('붙여 넣은 결과가 없습니다',1);
+ const b=$('rsv');b.disabled=true;try{await rpc('office_insight_run_save',{id:r.id,ai:$('rai').value,result:t});M=await rpc('office_insight_meta');$('rrun').value=String(r.id);drawHist();toast('결과를 이력에 저장했습니다')}catch(e){fail(e)}finally{b.disabled=false}};
+$('kgo').onclick=async()=>{const r=cur(),t=$('kt').value.trim();if(!r)return;if(!t)return toast('칸반에 올릴 개선 업무를 한 줄로 적어 주세요',1);
+ const b=$('kgo');b.disabled=true;try{const src='insight:'+r.id;await rpc('office_board_save',{title:t,col:'접수',who:$('kw').value.trim(),line:$('kl').value.trim(),due:$('kd').value,src});await rpc('office_insight_run_save',{id:r.id,board:src});M=await rpc('office_insight_meta');$('rrun').value=String(r.id);drawHist();$('kt').value='';toast('칸반 [접수]에 올렸습니다')}catch(e){b.disabled=false;fail(e)}};
+
+// ── 비교 ──
+const picked=()=>[...document.querySelectorAll('#hb input[data-c]:checked')].map(i=>i.dataset.c);
+$('hb').onchange=()=>{const p=picked();$('cmpgo').disabled=p.length!==2};
+$('cmpgo').onclick=()=>{const p=picked().map(id=>runs().find(r=>String(r.id)===id)).sort((a,b)=>a.id-b.id);
+ $('cmp').innerHTML=p.map(r=>`<div><h4>${mdt(r.at)} · ${esc(modeName(r.mode))} · ${esc(condTxt(r.cond||{}))}</h4><small style="color:var(--sub)">${r.rows??''}건 · ${esc(r.ai||'AI 미기록')} · 데이터 지문 ${esc(r.hash||'')}</small>\n\n${esc(r.result||'(결과를 붙여 넣지 않음)')}</div>`).join('');
+ $('cmp').hidden=false;if(p[0].hash&&p[0].hash===p[1].hash)toast('두 분석은 같은 데이터로 뽑았습니다. 결과 차이는 AI 차이입니다.')};
+
+period('30');drawModes();
+if(!S||!S.access_token)gate();else load();
+</script>
+</body>
+</html>
