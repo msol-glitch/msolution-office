@@ -258,6 +258,10 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
 .stock details{font-size:12px;margin-top:4px}.ckl{margin:4px 0 0;padding-left:16px}.ckl li{display:list-item;border:0;padding:2px 0}.ckl small{display:inline;color:var(--sub)}
 .mx p.dn{text-decoration:line-through;opacity:.55}.mx p.sel{outline:2px solid #8a4b12}.mxa{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.mxa button{min-height:24px;padding:0 6px;font-size:11px}
 
+/* 스크롤바는 어디에도 그리지 않음 (휠·끌기로는 넘어감) */
+html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;height:0}
+.wmore{display:none}
+#wbk{position:fixed;inset:0;z-index:29;background:rgba(20,20,30,.45)}
 /* 홈 한 화면 맞춤 (PC): 페이지 스크롤 없이 칸 안에서만 넘김 */
 .shst{margin-bottom:14px}
 @media (min-width:1200px) and (min-height:620px){
@@ -267,10 +271,13 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
  #v-home .ph{width:86px;padding:5px 5px 18px}#v-home .ph .im{width:76px;height:58px;font-size:11px}#v-home .ph .cap{font-size:10px;bottom:3px}
  #v-home .hbar{position:absolute;right:24px;margin:0;z-index:2}
  #v-home .grid{flex:1;min-height:0;columns:auto;display:grid;grid-auto-flow:column dense;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:12px}
- #v-home .grid>.w{margin:0;min-height:0;overflow:auto;padding:12px 14px;scrollbar-width:thin}
+ #v-home .grid>.w{margin:0;min-height:0;overflow:hidden;padding:12px 14px}
+ #v-home .grid>.w.big{position:fixed;inset:6vh max(4vw,calc(50vw - 460px));z-index:30;overflow:auto;padding:18px 22px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
  #v-home .grid>.w[hidden]{display:none}
  #v-home .grid>[data-w=mine]{grid-row:span 3}
  #v-home .grid>[data-w=wait],#v-home .grid>[data-w=note],#v-home .grid>[data-w=mx],#v-home .grid>[data-w=factory]{grid-row:span 2}
+ #v-home .grid>.w.clip>.wmore{display:inline-flex;align-items:center;position:absolute;right:10px;bottom:8px;z-index:2;min-height:26px;padding:0 12px;font-size:12px;border-radius:13px;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.22)}
+ #v-home .grid>.w.big>.wmore{display:inline-flex;position:sticky;float:right;top:0;z-index:2;min-height:28px;padding:0 12px;font-size:12px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
  #v-home .focus .tm{font-size:36px;margin:0}#v-home .focus .bt button{width:38px;height:38px}
 }
 </style>
@@ -310,6 +317,7 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
   <div class="w" data-w="link"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
   <div class="w" data-w="factory"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="center.html#prod">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
  </div>
+<div id="wbk" hidden></div>
 </section>
 
 <section class="view" id="v-board" aria-label="칸반">
@@ -362,7 +370,7 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.3'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.4'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -781,8 +789,16 @@ function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}if(v==='tools')fmLoad();if(v==='share'){shLoad(true);const o=$('shln');if(o&&o.options.length<2)[...new Set(Object.keys(LINES()))].sort().forEach(l=>o.add(new Option(l,l)))}}
 addEventListener('hashchange',route);
-function fitHome(){const v=$('v-home');if(!v)return;if(!v.classList.contains('on')||!matchMedia('(min-width:1200px) and (min-height:620px)').matches){v.style.height='';return}
- const t=v.getBoundingClientRect().top+scrollY;v.style.height=Math.max(440,innerHeight-t-12)+'px'}
+function fitHome(){const v=$('v-home');if(!v)return;if(!v.classList.contains('on')||!matchMedia('(min-width:1200px) and (min-height:620px)').matches){v.style.height='';clipHome();return}
+ const t=v.getBoundingClientRect().top+scrollY;v.style.height=Math.max(440,innerHeight-t-12)+'px';requestAnimationFrame(clipHome)}
+function clipHome(){const on=matchMedia('(min-width:1200px) and (min-height:620px)').matches;
+ document.querySelectorAll('#v-home .grid>.w').forEach(w=>{let b=w.querySelector(':scope>.wmore');if(!b){b=document.createElement('button');b.type='button';b.className='wmore';w.appendChild(b)}else w.appendChild(b);
+  const big=w.classList.contains('big');b.textContent=big?'닫기':'더 보기';
+  w.classList.toggle('clip',on&&!big&&!w.hidden&&w.scrollHeight>w.clientHeight+2)})}
+function bigHome(w){document.querySelectorAll('#v-home .grid>.w.big').forEach(x=>x!==w&&x.classList.remove('big'));if(w)w.classList.toggle('big');
+ const any=!!document.querySelector('#v-home .grid>.w.big');$('wbk').hidden=!any;if(any)document.querySelector('#v-home .grid>.w.big').scrollTop=0;clipHome()}
+document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const b=e.target.closest('.wmore');if(b)bigHome(b.parentElement)});
+$('wbk')?.addEventListener('click',()=>bigHome(null));addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wbk').hidden)bigHome(null)});
 addEventListener('resize',fitHome);addEventListener('hashchange',()=>setTimeout(fitHome,0));
 function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(myPref()?.meta?.bg||pref.bg||'sky');stockW();badges();fitHome()}
 
