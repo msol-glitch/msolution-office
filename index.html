@@ -257,6 +257,22 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
 .ck{margin:8px 0 0;font-size:13px;font-weight:600}.ck small{font-weight:400;color:var(--sub)}.ck.bad{color:#c0392b}.ck.ok{color:#3f7d4e}.ck.warn{color:#8a4b12;font-weight:400}
 .stock details{font-size:12px;margin-top:4px}.ckl{margin:4px 0 0;padding-left:16px}.ckl li{display:list-item;border:0;padding:2px 0}.ckl small{display:inline;color:var(--sub)}
 .mx p.dn{text-decoration:line-through;opacity:.55}.mx p.sel{outline:2px solid #8a4b12}.mxa{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.mxa button{min-height:24px;padding:0 6px;font-size:11px}
+
+/* 홈 한 화면 맞춤 (PC): 페이지 스크롤 없이 칸 안에서만 넘김 */
+.shst{margin-bottom:14px}
+@media (min-width:1200px) and (min-height:620px){
+ main:has(#v-home.on){max-width:none;padding-bottom:12px}
+ #v-home.on{display:flex;flex-direction:column;overflow:hidden}
+ #v-home .strip{flex:none;padding:0 4px 8px}
+ #v-home .ph{width:86px;padding:5px 5px 18px}#v-home .ph .im{width:76px;height:58px;font-size:11px}#v-home .ph .cap{font-size:10px;bottom:3px}
+ #v-home .hbar{position:absolute;right:24px;margin:0;z-index:2}
+ #v-home .grid{flex:1;min-height:0;columns:auto;display:grid;grid-auto-flow:column dense;grid-template-rows:repeat(3,minmax(0,1fr));grid-auto-columns:minmax(0,1fr);gap:12px}
+ #v-home .grid>.w{margin:0;min-height:0;overflow:auto;padding:12px 14px;scrollbar-width:thin}
+ #v-home .grid>.w[hidden]{display:none}
+ #v-home .grid>[data-w=mine]{grid-row:span 3}
+ #v-home .grid>[data-w=wait],#v-home .grid>[data-w=note],#v-home .grid>[data-w=mx],#v-home .grid>[data-w=factory]{grid-row:span 2}
+ #v-home .focus .tm{font-size:36px;margin:0}#v-home .focus .bt button{width:38px;height:38px}
+}
 </style>
 </head>
 <body class="bg-sky">
@@ -280,13 +296,12 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
  <div class="clock"><small id="cd"></small><b id="ct">--:--</b></div>
 </header>
 <main>
-<section class="view" id="v-home" aria-label="홈">
+<section class="view" id="v-home" aria-label="홈" style="position:relative">
  <div class="strip" id="strip"></div>
  <div class="hbar"><button type="button" id="wedit">내 화면 꾸미기</button></div>
  <div class="grid">
   <div class="w mine" data-w="mine"><h3><span class="k">MY</span>내 일정·할 일<span class="r" id="mnn">나만 보임</span></h3><ul id="mnl"></ul><form class="row mnf" id="mnf"><select id="mnk" aria-label="종류"><option value="event">일정</option><option value="todo">할 일</option></select><input id="mnt" maxlength="300" placeholder="일정이나 할 일 (나만 보임)" aria-label="내용"><input id="mnd" type="date" aria-label="날짜 (할 일은 없어도 됨)"><input id="mnh" type="time" aria-label="시각 (없어도 됨)"><button aria-label="추가">＋</button></form><p class="mnd2" id="mnc"></p></div>
   <div class="w" id="wWait" data-w="wait"></div>
-  <div class="w stock" data-w="stock"><h3><span class="k">STOCK</span>재고 파악<span class="r">함께 봄</span></h3><label class="stup">＋ 마감 자재 파일 올리기 <small>(엑셀, 끌어다 놓아도 됨)</small><input type="file" id="stf" accept=".xlsx,.xls,.xlsm,.csv" hidden></label><div id="stc"></div><ul id="stl"></ul></div>
   <div class="w" id="wField" data-w="field"></div>
   <div class="w focus" data-w="focus"><h3><span class="k">FOCUS</span>집중</h3><div class="tm" id="ft">25:00</div><div class="bt"><button class="go" id="fgo" aria-label="시작·멈춤">▶</button><button id="frs" aria-label="처음으로">↺</button></div></div>
   <div class="w note" data-w="note"><h3><span class="k">NOTE</span>쪽지<span class="r">함께 봄</span></h3><ul id="nl"></ul><form class="row" id="nf"><input id="ni" maxlength="300" placeholder="새 쪽지" aria-label="쪽지 내용"><button aria-label="쪽지 추가">＋</button></form></div>
@@ -312,6 +327,7 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
   <div class="shpp" id="shpp"></div>
   <div class="shq" id="shq"></div>
  </div>
+ <div class="w stock shst" data-w="stock" id="shst"><h3><span class="k">STOCK</span>재고 파악<span class="r">공용방 · 모두 봄</span></h3><label class="stup">＋ 마감 자재 파일 올리기 <small>(엑셀, 끌어다 놓아도 됨)</small><input type="file" id="stf" accept=".xlsx,.xls,.xlsm,.csv" hidden></label><div id="stc"></div><ul id="stl"></ul></div>
  <div class="shbar"><input id="shs2" class="shsearch" placeholder="공유함 검색 (내용·파일 이름·올린 사람·댓글)" aria-label="공유함 검색"><select id="shpf" aria-label="방 고르기"><option value="*">전체</option><option value="">공용방</option></select></div>
  <div id="shl2"></div>
 </section>
@@ -346,7 +362,7 @@ aside.side a{position:relative}.nb{position:absolute;top:2px;right:0;min-width:1
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.2'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.3'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -541,8 +557,8 @@ async function shGet(path,name){try{const u=await phURL('office-share',path);con
 
 // ── 내 화면 꾸미기 · 내 일정/할 일 · 알림 친구 ──
 // 일정·할 일·업무정리·화면 배치(pref)는 만든 사람만 보임 (서버에서 created_by 로 걸러 줌)
-const WNAME={mine:'내 일정·할 일',stock:'재고 파악',wait:'확인 대기',field:'오늘 현장',focus:'집중 타이머',note:'쪽지',mx:'업무 정리',wx:'날씨',link:'바로가기',factory:'공장'};
-const WDEF=['mine','wait','stock','field','note','focus','mx','wx','link','factory'];
+const WNAME={mine:'내 일정·할 일',wait:'확인 대기',field:'오늘 현장',focus:'집중 타이머',note:'쪽지',mx:'업무 정리',wx:'날씨',link:'바로가기',factory:'공장'};
+const WDEF=['mine','wait','field','note','focus','mx','wx','link','factory'];
 let EDIT=false;
 const myPref=()=>(D?.home||[]).find(i=>i.kind==='pref'&&i.mine);
 function layout(){const p=myPref()?.meta||{},ord=(p.order||[]).filter(k=>WNAME[k]),hid=new Set(p.hidden||[]);return{order:ord.concat(WDEF.filter(k=>!ord.includes(k))),hidden:hid}}
@@ -613,19 +629,19 @@ function newOf(){const s=seenGet(),me=D?.me?.name;
  return{board,share,stock,note}}
 function badges(){if(!D)return;const n=newOf();
  const set=(v,c,t)=>{const a=document.querySelector(`aside.side a[data-v="${v}"]`);if(!a)return;let b=a.querySelector('.nb');if(!c){b?.remove();a.title=a.getAttribute('aria-label');return}if(!b){b=document.createElement('span');b.className='nb';a.appendChild(b)}b.textContent=c>9?'9+':c;a.title=t}
- set('board',n.board,`칸반에 새로 바뀐 카드 ${n.board}건`);set('share',n.share,`공유함에 새 글 ${n.share}건`);set('home',n.note.length+n.stock+(STK.bad||0),'홈에 새 소식');
+ set('board',n.board,`칸반에 새로 바뀐 카드 ${n.board}건`);set('share',n.share+n.stock+(STK.bad||0),`공유함에 새 소식 ${n.share+n.stock+(STK.bad||0)}건`);set('home',n.note.length,'홈에 새 쪽지');
  alerts(n)}
 // 오른쪽 아래 알림 쪽지들 (쪽지 도착, 재고 이상)
 function alerts(n){const box=$('ntc');if(!box)return;const L=[];
  if(n.note.length){const x=n.note[n.note.length-1];L.push(`<button type="button" class="nt note" data-go="note"><b>쪽지 왔어요 ${n.note.length>1?n.note.length+'개':''}</b><span>${esc(x.by)}: ${esc(String(x.body).slice(0,40))}</span></button>`)}
- if(n.stock)L.push(`<button type="button" class="nt stock" data-go="stock"><b>재고 파일이 올라왔어요</b><span>재고 파악 칸에서 확인</span></button>`);
- if(STK.bad&&STK.id&&seenGet()['stockbad']!==STK.id)L.push(`<button type="button" class="nt bad" data-go="stockbad"><b>재고 이상 신호 ${STK.bad}건</b><span>${esc(STK.top||'재고 파악 칸에서 확인')}</span></button>`);
+ if(n.stock)L.push(`<button type="button" class="nt stock" data-go="stock"><b>재고 파일이 올라왔어요</b><span>공유함 공용방의 재고 파악에서 확인</span></button>`);
+ if(STK.bad&&STK.id&&seenGet()['stockbad']!==STK.id)L.push(`<button type="button" class="nt bad" data-go="stockbad"><b>재고 이상 신호 ${STK.bad}건</b><span>${esc(STK.top||'공유함 공용방의 재고 파악에서 확인')}</span></button>`);
  box.innerHTML=L.join('');box.hidden=!L.length}
-$('ntc')?.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;location.hash='home';
- const w=document.querySelector(`[data-w="${g==='note'?'note':'stock'}"]`);w?.scrollIntoView({behavior:'smooth',block:'center'});w?.classList.add('flash');setTimeout(()=>w?.classList.remove('flash'),1600);
+$('ntc')?.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const g=b.dataset.go;location.hash=g==='note'?'home':'share';
+ const w=document.querySelector(`[data-w="${g==='note'?'note':'stock'}"]`);setTimeout(()=>w?.scrollIntoView({behavior:'smooth',block:'center'}),60);w?.classList.add('flash');setTimeout(()=>w?.classList.remove('flash'),1600);
  if(g==='stockbad'){seenGet().stockbad=STK.id;seenSave();badges()}else seenMark(g)});
 // 메뉴로 그 화면에 들어가면 본 것으로
-addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v==='board'||v==='share')seenMark(v)});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(v==='board'||v==='share')seenMark(v);if(v==='share')seenMark('stock')});
 
 // ── 재고 파악: 자재담당자가 마감 자재 파일을 올리면 함께 보고 내려받기, 전달 파일과 비교해 이상한 곳을 알려 줌 ──
 let STK={bad:0};
@@ -765,7 +781,10 @@ function route(){let v=location.hash.slice(1)||'home';if(!['home','board','tools
  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
  document.querySelectorAll('aside.side a[data-v]').forEach(a=>a.dataset.v===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(v==='factory'){location.replace('center.html#prod');return}if(v==='tools')fmLoad();if(v==='share'){shLoad(true);const o=$('shln');if(o&&o.options.length<2)[...new Set(Object.keys(LINES()))].sort().forEach(l=>o.add(new Option(l,l)))}}
 addEventListener('hashchange',route);
-function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(myPref()?.meta?.bg||pref.bg||'sky');stockW();badges()}
+function fitHome(){const v=$('v-home');if(!v)return;if(!v.classList.contains('on')||!matchMedia('(min-width:1200px) and (min-height:620px)').matches){v.style.height='';return}
+ const t=v.getBoundingClientRect().top+scrollY;v.style.height=Math.max(440,innerHeight-t-12)+'px'}
+addEventListener('resize',fitHome);addEventListener('hashchange',()=>setTimeout(fitHome,0));
+function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(myPref()?.meta?.bg||pref.bg||'sky');stockW();badges();fitHome()}
 
 // 공장 화면 = 데이터종합센터 실측판(center.html). 이전 상세 트윈(평면 v55)은 twin.html로 그대로 둠
 // 공장 트윈은 현황판 안 작은 창이 아니라 바로 큰 화면(center.html)으로 엶
