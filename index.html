@@ -301,6 +301,8 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
  #v-home .grid>[data-w=wait],#v-home .grid>[data-w=field]{grid-row:span 3}
  #v-home .grid>[data-w=note],#v-home .grid>[data-w=focus],#v-home .grid>[data-w=wx],#v-home .grid>[data-w=link],#v-home .grid>[data-w=factory]{grid-row:span 2}
  #v-home .grid>[data-w=factory]:not([hidden]){display:flex!important;flex-direction:column}#v-home .grid>[data-w=factory] svg{flex:1;min-height:0;height:100%!important}
+ #v-home .grid>[data-w=wait]:not([hidden]){display:flex!important;flex-direction:column}#v-home .grid>[data-w=wait]>h3,#v-home .grid>[data-w=wait]>.big,#v-home .grid>[data-w=wait]>.flt{flex:none}
+ #v-home .grid>[data-w=wait]>.wl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.45) transparent}/* 확인 대기: 카드가 많으면 칸 안에서만 넘김 (2.8.2) */
  #v-home .grid>[data-w=focus]:not([hidden]){display:flex!important;flex-direction:column;justify-content:center}#v-home .grid>[data-w=focus]>h3{margin-bottom:2px}
  #v-home .grid>.w.clip>.wmore{display:inline-flex;align-items:center;position:absolute;right:10px;bottom:8px;z-index:2;min-height:26px;padding:0 12px;font-size:12px;border-radius:13px;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.22)}
  #v-home .grid>.w.big>.wmore{display:inline-flex;position:sticky;float:right;top:0;z-index:2;min-height:28px;padding:0 12px;font-size:12px;border-radius:14px;box-shadow:0 2px 8px rgba(0,0,0,.22)}
@@ -398,7 +400,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.8.1'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.8.2'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -738,9 +740,9 @@ function items(){
 const cardFor=s=>(D.board||[]).find(c=>c.src===s&&c.col!=='완료');
 function wait(){const {safe,hist}=items(),f=x=>!flt||x.team===flt,S=safe.filter(f),Hh=hist.filter(f);
  const btn=x=>cardFor(x.src)?'<button disabled>칸반에 있음</button>':`<button data-up="${esc(x.src)}">칸반에 올리기</button>`;
- $('wWait').innerHTML=`<h3><span class="k">LIVE</span>확인 대기<span class="r">안전 ${S.length} · 이력 ${Hh.length}</span></h3>${flt?`<div class="flt">${esc(flt)}만 보는 중 <button id="clr">전체 보기</button></div>`:''}<div class="big">${S.length+Hh.length}<small>건</small></div>`+
+ $('wWait').innerHTML=`<h3><span class="k">LIVE</span>확인 대기<span class="r">안전 ${S.length} · 이력 ${Hh.length}</span></h3>${flt?`<div class="flt">${esc(flt)}만 보는 중 <button id="clr">전체 보기</button></div>`:''}<div class="big">${S.length+Hh.length}<small>건</small></div><div class="wl">`+
   S.map(x=>`<div class="it ${x.over?'over':''}"><div class="m"><span class="tag">${esc(x.team)}</span>${esc(x.kind)} ${esc(x.code||'')} · ${esc(x.status)}<span class="age">${x.due?(x.over?'기한 '+md(x.due)+' 지남':'기한 '+md(x.due)):''}</span></div><div class="t">${esc(x.title)}</div><div class="act"><a href="${URLS.safety}" target="_blank" rel="noopener">안전앱에서 열기</a>${btn(x)}</div></div>`).join('')+
-  Hh.map(x=>`<div class="it run"><div class="m"><span class="tag">${esc(x.line)}</span>마지막 기록 ${md(x.last)}<span class="age">${x.age}일째</span></div><div class="t">${esc(x.title)}</div><div class="act"><a href="${URLS.hist}" target="_blank" rel="noopener">이력센터에서 열기</a>${btn(x)}</div></div>`).join('')+((S.length+Hh.length)?'':'<p class="empty">확인 대기 없음</p>');
+  Hh.map(x=>`<div class="it run"><div class="m"><span class="tag">${esc(x.line)}</span>마지막 기록 ${md(x.last)}<span class="age">${x.age}일째</span></div><div class="t">${esc(x.title)}</div><div class="act"><a href="${URLS.hist}" target="_blank" rel="noopener">이력센터에서 열기</a>${btn(x)}</div></div>`).join('')+((S.length+Hh.length)?'':'<p class="empty">확인 대기 없음</p>')+'</div>';
  const td=today(),dates=Object.keys(D.tbm||{}).sort(),day=dates.includes(td)?td:dates[dates.length-1],T=Object.keys(D.plan||{}).filter(t=>!flt||t===flt);
  const tb=(D.tbm||{})[day]||{},pt=(D.patrol||{})[day]||{};
  $('wField').innerHTML=`<h3><span class="k">TBM</span>${day===td?'오늘':'최근'} 현장<span class="r">${day?md(day):''} 참석/계획</span></h3><div class="fd">`+(T.map(t=>{const b=tb[t]||{n:0,att:0,nulls:0},p=pt[t],pl=D.plan[t]||0;
@@ -835,7 +837,7 @@ function fitHome(){const v=$('v-home');if(!v)return;if(!v.classList.contains('on
 function clipHome(){const on=matchMedia('(min-width:1200px) and (min-height:620px)').matches;
  document.querySelectorAll('#v-home .grid>.w').forEach(w=>{let b=w.querySelector(':scope>.wmore');if(!b){b=document.createElement('button');b.type='button';b.className='wmore';w.appendChild(b)}else w.appendChild(b);
   const big=w.classList.contains('big');b.textContent=big?'닫기':'더 보기';
-  w.classList.toggle('clip',on&&!big&&!w.hidden&&w.scrollHeight>w.clientHeight+2)})}
+  w.classList.toggle('clip',on&&!big&&!w.hidden&&!w.querySelector(':scope>.wl')&&w.scrollHeight>w.clientHeight+2)})}
 function bigHome(w){document.querySelectorAll('#v-home .grid>.w.big').forEach(x=>x!==w&&x.classList.remove('big'));if(w)w.classList.toggle('big');
  const any=!!document.querySelector('#v-home .grid>.w.big');$('wbk').hidden=!any;if(any)document.querySelector('#v-home .grid>.w.big').scrollTop=0;clipHome()}
 document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const b=e.target.closest('.wmore');if(b)bigHome(b.parentElement)});
@@ -860,6 +862,6 @@ setTimeout(verChk,30000);setInterval(()=>{if(!document.hidden)verChk()},10*60000
 if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},CFG.refreshSec*1000);setInterval(weather,30*60000);addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
 }
 </script>
-<script src="pad.js?v=2.8.1"></script>
+<script src="pad.js?v=2.8.2"></script>
 </body>
 </html>

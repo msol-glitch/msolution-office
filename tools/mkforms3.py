@@ -28,7 +28,7 @@ class S:
         ws.print_options.horizontalCentered=True;ws.page_margins=PageMargins(left=.5,right=.5,top=.6,bottom=.5)
         ws.sheet_view.showGridLines=False;s.wb.save(OUT+name);print('saved',name,last)
 
-# 1) 공문 표준양식 — 아성프라텍 예시의 틀만 (내용 비움)
+# 1) (옛) 공문 표준양식 — 아래 저장 안 함, tools/mkform_gongmun.py 참고
 s=S('공문',[13,15,15,15,15,15]);r=1
 r+=1
 for lab in ['문서번호','시행일자','수신','참조','제목']:
@@ -41,7 +41,7 @@ for t,h in [('1. ',22),('가. ',40),('나. ',40),('2. ',22),('가. ',40),('나. 
     s.line(r,1,6,t,h=h);s.ws.cell(r,1).alignment=Alignment(horizontal='left',vertical='top',wrap_text=True,indent=0 if t[0].isdigit() else 2);r+=1
 r+=1
 s.line(r,1,6,'주식회사 엠솔루션 대표이사 이 민 희',14,True,'center',34)
-s.save('공문_표준양식.xlsx',r,'F')
+# 12/19부터 공문 표준양식은 tools/mkform_gongmun.py 가 만듦 (아성프라텍 공문 모양). 여기서는 저장 안 함
 
 # 2) 대차(납입용 PLT) 수리 요청서 — 유지보수요청서 틀만
 s=S('대차수리요청서',[14,16,16,14,16,16]);r=1
