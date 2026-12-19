@@ -132,6 +132,7 @@ button.danger{color:var(--bad);border-color:var(--bad)}.edbar button.danger{colo
 .rrow b{display:block;font-size:13px;font-weight:500}.rrow small{display:block;font-size:12px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rrow em{font-style:normal;font-size:12px;color:var(--mut);white-space:nowrap}
 .rrow.on{background:var(--soft)}
+.acts label.rup{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:13px}
 .rrow em .mvd{display:block;color:#9a5b00;font-weight:600}.rrow em .mvd.new{color:#b23c17}
 .rp.mv i{box-shadow:0 0 0 3px #f2c41899,0 1px 3px #0009}
 .rmv{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;text-align:left;width:100%;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:8px 0;min-height:48px;cursor:pointer}
@@ -587,13 +588,13 @@ function rExcel(){const h=['관리번호','차종','구분','END품번','SUB품�
 function rentList(){const list=RA.filter(rMatch).filter(a=>rf||!focus||RP[a.id].t===focus);const mv=rMoves();
  const scope=rf?`${esc(rf.v)} 만 보기`:focus?`${esc(TM[focus].n)} 안`:'전체';
  const st=rDbState==='ok'?'이동 기록은 이 판을 여는 사람이 함께 봐요':rDbState==='wait'?'저장소 연결 중':'이동 기록은 지금 이 기기에만 저장돼요';
- return `<div class="ph"><h2>대여자산</h2><small>대장 ${RA.length}건 · 사진 있는 자산 ${RA.filter(a=>a.photos.length).length}건 · 이동 기록 ${mv.length}건</small></div>`+
+ return `<div class="ph"><h2>대여자산</h2><small>대장 ${RA.length}건 · 사진 연결된 자산 ${RA.filter(a=>a.photos.length).length}건 · 이동 기록 ${mv.length}건</small></div>`+
   sigLine(`<b>${scope}</b> · ${list.length}건 · ${st}`)+
   `<div class="rfl">${rChips('loc','위치',rCount(RA,rLoc),RIN.concat(ROUT).concat(Object.keys(rCount(RA,rLoc)).filter(x=>!RIN.includes(x)&&!ROUT.includes(x))))}${rChips('kind','구분',rCount(RA,a=>a.kind),['지그','검사구','사출금형'])}${rChips('car','차종',rCount(RA,a=>a.car))}`+
   `${rf?'<button type="button" class="rall" data-rclr="1">전체 다시 보기</button>':''}</div>`+
   sec('이동 이력',`${mv.length}건${mv.filter(rNew).length?' · 최근 7일 '+mv.filter(rNew).length+'건':''}`,mv.length?mv.slice(0,20).map(m=>`<button type="button" class="rmv${rNew(m)?' new':''}" data-ra="${esc(m.aid)}"><span><b>${esc((RAI[m.aid]||{}).car||'')} ${esc(RAI[m.aid]?rShort(RAI[m.aid]):m.aid)}</b><small>${esc(m.from)} → <b>${esc(m.to)}</b> · ${esc(m.why)}${m.by?' · '+esc(m.by):''}${m.memo?' · '+esc(m.memo):''}</small></span><span class="st">${rTime(m.at)}</span></button>`).join('')+(mv.length>20?`<p class="empty">앞의 20건만 보여요. 전체는 엑셀용 복사로 받으세요.</p>`:''):none('아직 이동 기록이 없어요. 자산을 골라 이동 기록하기를 누르면 여기에 쌓여요.'),true)+
   `<div class="rlist">${list.map(rRow).join('')||none('이 범위에 대여자산이 없어요')}</div>`+
-  `<div class="acts" style="padding:12px 16px"><button type="button" data-rx="1">엑셀용 복사</button></div>${rMsg?`<p class="foot" style="padding-top:0">${esc(rMsg)}</p>`:''}`+
+  `<div class="acts" style="padding:12px 16px"><button type="button" data-rx="1">엑셀용 복사</button><label class="rup">사진 올리기<input type="file" multiple accept="image/jpeg,image/png,image/webp" data-rup hidden></label></div>${rMsg?`<p class="foot rmsg" style="padding-top:0">${esc(rMsg)}</p>`:''}`+
   '<p class="foot">핀 자리는 팀 블록 안에 자동으로 줄 세운 것이고 실측이 아니에요. 자산을 고르고 판에서 자리 찍기를 누르면 실제 자리로 옮겨요. 판에 없는 도장라인·사외 업체는 목록에만 있어요.</p>'}
 function rentDetail(a){const L=rLoc(a),n=RS.now[a.id],p=RP[a.id],mv=rMoves(a.id);
  const ph=a.photos.length?`<div class="rph">${a.photos.map((f,i)=>`<button type="button" data-rph="${esc(f)}"><img data-ph="${esc(f)}" alt="${i?'명판 사진':'자산 사진'}" loading="lazy"><small>${i?'명판':'자산'}</small></button>`).join('')}</div>`:'<p class="empty" style="padding:10px 16px">사진 없음 (위치도에도 사진이 없던 자산)</p>';
@@ -620,7 +621,8 @@ function rWire(){panel.querySelectorAll('[data-ra]').forEach(b=>b.onclick=()=>rP
  panel.querySelectorAll('[data-rclr]').forEach(b=>b.onclick=()=>{rf=null;render()});
  panel.querySelectorAll('[data-rph]').forEach(b=>b.onclick=()=>rBig(b.dataset.rph));
  panel.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>{const t=rExcel();rMsg='';const done=()=>{rMsg='엑셀용 표를 복사했어요. 엑셀에 붙여넣으면 돼요.';render()};try{navigator.clipboard.writeText(t).then(done,()=>{rMsg='복사가 막혀 있어요. 브라우저에서 클립보드를 허용해 주세요.';render()})}catch(_){rMsg='복사가 막혀 있어요.';render()}});
- panel.querySelectorAll('[data-ract]').forEach(b=>b.onclick=()=>rAct(b.dataset.ract))}
+ panel.querySelectorAll('[data-ract]').forEach(b=>b.onclick=()=>rAct(b.dataset.ract));
+ panel.querySelectorAll('[data-rup]').forEach(inp=>inp.onchange=async()=>{const f=[...inp.files];inp.value='';if(!f.length||!window.__phUpload)return;await window.__phUpload(f,t=>{rMsg=t;const e=panel.querySelector('.rmsg');if(e)e.textContent=t;else render()});render()})}
 function rAct(k){const a=RAI[rsel];if(k==='back'){rsel=null;rForm=false;rPlace=null}else if(k==='move'){rForm=true;rPlace=null}else if(k==='cancel'){rForm=false}
  else if(k==='place'){rPlace=rsel;rForm=false;fig.classList.add('placing')}else if(k==='pcancel'){rPlace=null;fig.classList.remove('placing')}
  else if(k==='save'&&a){const v=id=>{const e=document.getElementById(id);return e&&e.value!=null?String(e.value).trim():''};const to=v('rTo')||rLoc(a);rMove(a.id,to,v('rWhy')||RWHY[1],v('rBy'),v('rMemo'));rForm=false;const t=RT[to];if(t&&focus!==t){focus=t;setDim();const b=TM[t];flyTo(b.x,b.z,Math.max(b.w,b.d)*1.25+4)}}
@@ -853,15 +855,19 @@ window.claude={use:async n=>n==='db'?DB:null};
 // 사진: 비공개 저장소에서 로그인한 사람만 받아 보기
 const PH={};async function ph(name){if(PH[name])return PH[name];const r=await fetch(`${U}/storage/v1/object/authenticated/center-photos/ph/${encodeURIComponent(name)}`,{headers:{apikey:K,Authorization:'Bearer '+await tok()}});if(!r.ok)throw 0;return PH[name]=URL.createObjectURL(await r.blob())}
 new MutationObserver(()=>document.querySelectorAll('img[data-ph]:not([data-ok])').forEach(im=>{im.dataset.ok=1;ph(im.dataset.ph).then(u=>im.src=u).catch(()=>{im.alt='사진 아직 안 올림';im.classList.add('noph')})})).observe(document.body,{childList:true,subtree:true});
-// 사진 한 번에 올리기 (#photo-import 로 열면 보임)
-if(location.hash==='#photo-import'){msg(null,'<b>대여자산 사진 올리기</b><br>A_39_1.jpg 같은 이름 그대로 여러 장 고르세요. 올릴 때 크기를 자동으로 줄입니다.<br><input type="file" id="phin" multiple accept="image/jpeg,image/png,image/webp"><div id="phst"></div>');
- // 대표님 기준(12/19): 사진은 최대한 줄여서 올림 — 긴 쪽 1280px, JPEG 품질 0.7 (명판 글씨가 읽히는 선). 300KB 이하 사진은 이미 작으니 그대로(다시 누르면 글씨만 뭉개짐)
- const kb=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.round(n/1024)+'KB';let before=0,after=0;
+// 사진 한 번에 올리기 — 대여자산 칸의 '사진 올리기' 버튼, 또는 #photo-import 로 열면 위쪽 상자 (12/19: 칸 안 버튼 추가)
+// 대표님 기준(12/19): 사진은 최대한 줄여서 올림 — 긴 쪽 1280px, JPEG 품질 0.7 (명판 글씨가 읽히는 선). 300KB 이하 사진은 이미 작으니 그대로(다시 누르면 글씨만 뭉개짐)
+{const kb=n=>n>1048576?(n/1048576).toFixed(1)+'MB':Math.round(n/1024)+'KB';
  const shrink=async f=>{const im=await createImageBitmap(f),k=Math.min(1,1280/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.7))};
- document.getElementById('phin').onchange=async e=>{const fs=[...e.target.files];let ok=0,ng=[];for(const f of fs){if(!/^[A-Za-z0-9_.-]{1,80}\.(jpg|jpeg|png|webp)$/i.test(f.name)){ng.push(f.name);continue}
-  let b=f,ty=f.type||'image/jpeg';if(f.size>300*1024)try{const s=await shrink(f);if(s&&s.size<f.size){b=s;ty='image/jpeg'}}catch(e){}before+=f.size;after+=b.size;
-  const r=await fetch(`${U}/storage/v1/object/center-photos/ph/${encodeURIComponent(f.name)}`,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+await tok(),'Content-Type':ty,'x-upsert':'false'},body:b});if(r.ok)ok++;else ng.push(f.name);document.getElementById('phst').textContent=`올림 ${ok} · 못 올림 ${ng.length} · 용량 ${kb(before)} → ${kb(after)}`}
-  document.getElementById('phst').textContent=`끝: 올림 ${ok}장 · 용량 ${kb(before)} → ${kb(after)} · 못 올림 ${ng.length}장${ng.length?' ('+ng.slice(0,5).join(', ')+(ng.length>5?' …':'')+')':''} · 이미 있는 사진은 덮지 않습니다`}}
+ window.__phUpload=async(files,say)=>{const fs=[...files];let ok=0,ng=[],before=0,after=0;say=say||(t=>msg(t));if(!fs.length)return;
+  for(const f of fs){if(!/^[A-Za-z0-9_.-]{1,80}\.(jpg|jpeg|png|webp)$/i.test(f.name)){ng.push(f.name);continue}
+   let b=f,ty=f.type||'image/jpeg';if(f.size>300*1024)try{const s=await shrink(f);if(s&&s.size<f.size){b=s;ty='image/jpeg'}}catch(e){}before+=f.size;after+=b.size;
+   let r;try{r=await fetch(`${U}/storage/v1/object/center-photos/ph/${encodeURIComponent(f.name)}`,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+await tok(),'Content-Type':ty,'x-upsert':'false'},body:b})}catch(e){r={ok:false}}
+   if(r.ok)ok++;else ng.push(f.name);say(`사진 올리는 중… 올림 ${ok} · 못 올림 ${ng.length} / ${fs.length}장`)}
+  say(`끝: 올림 ${ok}장 · 용량 ${kb(before)} → ${kb(after)} · 못 올림 ${ng.length}장${ng.length?' ('+ng.slice(0,5).join(', ')+(ng.length>5?' …':'')+')':''} · 이미 올라간 사진은 덮지 않습니다`);
+  document.querySelectorAll('img.noph').forEach(im=>{im.classList.remove('noph');delete im.dataset.ok;im.removeAttribute('src')});return{ok,ng}};
+ if(location.hash==='#photo-import'){msg(null,'<b>대여자산 사진 올리기</b><br>A_39_1.jpg 같은 이름 그대로 여러 장 고르세요. 올릴 때 크기를 자동으로 줄입니다.<br><input type="file" id="phin" multiple accept="image/jpeg,image/png,image/webp"><div id="phst"></div>');
+  document.getElementById('phin').onchange=e=>window.__phUpload(e.target.files,t=>{document.getElementById('phst').textContent=t})}}
 // 현황판 실사 표지에서 동을 눌러 들어온 경우: 그 확대된 그림을 잠깐 덮어 두었다가 3D가 그 동으로 다가가는 동안 흐리게 걷어 냄 (12/19)
 try{const z=JSON.parse(sessionStorage.getItem('msol-cover-zoom')||'null');sessionStorage.removeItem('msol-cover-zoom');
  if(z&&Date.now()-z.at<20000&&/^cover_\d{8,14}\.(jpg|jpeg|png|webp)$/i.test(z.name||'')&&Array.isArray(z.box)){
