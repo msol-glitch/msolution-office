@@ -37,7 +37,7 @@ aside.side svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width
 aside.side .sp{flex:1}
 @media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}aside.side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px;z-index:5}.logo,aside.side .sp{display:none}main{padding-bottom:84px!important}}
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:var(--side);backdrop-filter:blur(10px)}
-.top h1{margin:0;font-size:18px}
+.top h1{margin:0;font-size:18px}.top .fxb{min-height:30px;padding:0 10px;font-size:12px;border-radius:8px}/* 날씨 연출 단추 (2.8.3) */
 .top .st{font-size:12px;color:var(--sub)}
 .top .st.bad{color:var(--red);font-weight:700}
 .top .sp{flex:1}
@@ -326,7 +326,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 <header class="top">
  <h1>엠솔루션 현황판</h1><span class="st" id="st">불러오는 중…</span>
  <div class="sp"></div>
- <span class="who" id="who"></span><button class="out" id="out">로그아웃</button>
+ <button type="button" class="fxb" id="fxs" hidden>날씨 연출</button><span class="who" id="who"></span><button class="out" id="out">로그아웃</button>
  <select id="bgs" aria-label="배경 고르기"><option value="sky">배경: 하늘·보라</option><option value="dawn">배경: 새벽 호수</option><option value="sunset">배경: 노을 언덕</option><option value="sea">배경: 바다</option><option value="mount">배경: 산</option><option value="forest">배경: 숲</option><option value="field">배경: 들판</option><option value="night">배경: 밤하늘</option><option value="site">배경: 현장 사진</option><option value="gray">배경: 차분한 회색</option></select>
  <div class="clock"><small id="cd"></small><b id="ct">--:--</b></div>
 </header>
@@ -400,7 +400,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.8.2'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.8.3'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -773,8 +773,9 @@ $('lk').innerHTML=LINKS.map(l=>`<a href="${l.u}"${l.u.startsWith('http')?' targe
 
 // ── 날씨 (Open-Meteo, 키 없음) ──
 const WC={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'이슬비',53:'이슬비',55:'이슬비',61:'비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'눈',73:'눈',75:'많은 눈',77:'싸락눈',80:'소나기',81:'소나기',82:'강한 소나기',85:'눈보라',86:'눈보라',95:'뇌우',96:'우박 뇌우',99:'우박 뇌우'};
-async function weather(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms`);if(!r.ok)throw 0;const j=await r.json(),c=j.current,d=j.daily;
+async function weather(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms`);if(!r.ok)throw 0;const j=await r.json(),c=j.current,d=j.daily;
  const t=+c.temperature_2m,warn=t<=-5?'한파 주의: TBM에 보온·결빙 내용 넣기':t>=33?'폭염 주의: 휴식·물 공급 확인':'';
+ window.MSOL_FX?.set({code:+c.weather_code,t,wind:+c.wind_speed_10m,gust:+c.wind_gusts_10m,pr:+c.precipitation});
  $('wx').innerHTML=`<h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo · ${hm(c.time)}</span></h3><div class="now"><b>${Math.round(t)}°</b><span>${esc(WC[c.weather_code]||'')}</span></div><div class="d"><div>최고/최저<br><b>${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°</b></div><div>강수확률<br><b>${d.precipitation_probability_max[0]??'-'}%</b></div><div>바람<br><b>${(+c.wind_speed_10m).toFixed(1)}m/s</b></div></div>${warn?`<p>${warn}</p>`:''}`}
  catch(e){$('wx').innerHTML='<h3><span class="k">WEATHER</span>당진 날씨</h3><p>날씨를 불러오지 못했습니다.</p>'}}
 
@@ -863,5 +864,6 @@ if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},
 }
 </script>
 <script src="pad.js?v=2.8.2"></script>
+<script src="fx.js?v=2.8.3"></script>
 </body>
 </html>
