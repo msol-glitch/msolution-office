@@ -1,6 +1,8 @@
 from openpyxl import Workbook
 from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.worksheet.page import PageMargins
+import sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from msol_logo import add_logo
 F='맑은 고딕';G='EDEDED'
 thin=Side(style='thin',color='000000');B=Border(left=thin,right=thin,top=thin,bottom=thin);N=Border()
 OUT='/home/claude/msolution-office/forms/'
@@ -45,6 +47,7 @@ s.line(r,1,6,'주식회사 엠솔루션 대표이사 이 민 희',14,True,'cente
 
 # 2) 대차(납입용 PLT) 수리 요청서 — 유지보수요청서 틀만
 s=S('대차수리요청서',[14,16,16,14,16,16]);r=1
+s.h[r]=34;add_logo(s.ws,0,0,h=40,dy=3);r+=1  # 회사 로고 고정(12/19 대표 지정)
 s.line(r,1,6,'납입용 PLT 유지보수 요청',18,True,'center',32);r+=1
 s.line(r,1,6,'PALLET MAINTENANCE REQUEST',10,False,'center',18);r+=2
 s.line(r,1,6,'귀사의 무궁한 발전을 기원합니다.',h=22);r+=1

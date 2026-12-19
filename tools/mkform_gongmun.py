@@ -4,7 +4,8 @@ from openpyxl.styles import Font, Alignment, Border, Side, PatternFill
 from openpyxl.worksheet.page import PageMargins
 from openpyxl.cell.rich_text import CellRichText, TextBlock
 from openpyxl.cell.text import InlineFont
-import sys
+import sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from msol_logo import add_logo
 OUT=sys.argv[1] if len(sys.argv)>1 else '/home/claude/msolution-office/forms/공문_표준양식.xlsx'
 FN='맑은 고딕';NAVY='1B2A5C';HINT='9A9A9A';GRAY='E7E6E6'
 thin=Side(style='thin',color='000000');hair=Side(style='thin',color='BFBFBF');thick=Side(style='medium',color='000000')
@@ -26,9 +27,9 @@ def rich(parts,size=10):
 def border_row(row,bottom=hair,top=None):
     for k in range(1,C+1):
         cell=ws.cell(row,k);cell.border=Border(bottom=bottom,top=top or cell.border.top)
-# 1) 머리: 회사 이름(로고 자리)
-put(r,1,3,'(주)엠솔루션',20,True,color=NAVY,h=40)
-ws.column_dimensions['H'].width=34;put(r,8,8,'← 인쇄 안 되는 칸: 회사 로고 그림은 A1 자리에 넣으세요. 회색 글씨는 안내이니 지우고 쓰세요.',8,color=HINT)
+# 1) 머리: 회사 로고
+H[r]=40;add_logo(ws,0,0,h=46,dy=3)  # 회사 로고 고정(12/19 대표 지정)
+ws.column_dimensions['H'].width=34;put(r,8,8,'← 인쇄 안 되는 칸: 회색 글씨는 안내이니 지우고 쓰세요.',8,color=HINT)
 for k in range(1,C+1):ws.cell(r,k).border=Border(bottom=thick)
 r+=2
 # 2) 문서번호~제목
