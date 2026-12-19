@@ -1,4 +1,4 @@
--- 2026-12-19 문서번호 발번 대장 (현황판 유틸) — 대표님 승인 후 실행. 아직 실제 서버에 넣지 않음.
+-- 2026-12-19 문서번호 발번 대장 (현황판 유틸) — 12/19 대표님 승인("둘 다") 후 Supabase에 적용함 (마이그레이션 office_docno_register).
 -- '추가'만 합니다: 새 표 office.docno 1개, 새 함수 office_docno_list / office_docno_issue / office_docno_save.
 -- 기존 표·함수·자료는 바꾸지 않습니다. (기존 오피스 앱의 문서대장 office.reg_docs 는 0건·다른 규칙(MS-GM-YYMM)이라 손대지 않음)
 --
