@@ -37,7 +37,7 @@ aside.side svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width
 aside.side .sp{flex:1}
 @media(max-width:640px){.app{grid-template-columns:minmax(0,1fr)}aside.side{position:fixed;bottom:0;top:auto;left:0;right:0;height:auto;flex-direction:row;justify-content:space-around;padding:6px;z-index:5}.logo,aside.side .sp{display:none}main{padding-bottom:84px!important}}
 .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 20px;background:var(--side);backdrop-filter:blur(10px)}
-.top h1{margin:0;font-size:18px}
+.top h1{margin:0;font-size:18px}.top .lg{display:inline-flex;align-items:center;background:#fff;border-radius:8px;padding:3px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15)}.top .lg img{height:26px;width:auto;display:block}.top .fxb{min-height:30px;padding:0 10px;font-size:12px;border-radius:8px}/* 회사 로고 고정(12/19), 날씨 연출 단추 */
 .top .st{font-size:12px;color:var(--sub)}
 .top .st.bad{color:var(--red);font-weight:700}
 .top .sp{flex:1}
@@ -302,6 +302,8 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
  #v-home .grid>[data-w=note],#v-home .grid>[data-w=focus],#v-home .grid>[data-w=wx],#v-home .grid>[data-w=link],#v-home .grid>[data-w=factory]{grid-row:span 2}
  #v-home .grid>[data-w=factory]:not([hidden]){display:flex!important;flex-direction:column}#v-home .grid>[data-w=factory] svg{flex:1;min-height:0;height:100%!important}
  #v-home .grid>[data-w=wait]:not([hidden]){display:flex!important;flex-direction:column}#v-home .grid>[data-w=wait]>h3,#v-home .grid>[data-w=wait]>.big,#v-home .grid>[data-w=wait]>.flt{flex:none}
+ [data-w=mine].dropon{outline:2px dashed #8a7a4a;outline-offset:-4px}.mndrop{display:flex;gap:6px;align-items:center;margin-top:6px;padding:6px 8px;border-radius:9px;background:light-dark(#f3f0e6,#33312b);font-size:12px}.mndrop span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mndrop button{min-height:24px;padding:0 8px;font-size:12px}
+ #v-home .rc{margin-left:6px;padding:1px 7px;border-radius:9px;background:#b4392b;color:#fff;font-size:11px;font-weight:700;white-space:nowrap}
  #v-home .grid>[data-w=wait]>.wl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(127,127,127,.45) transparent}/* 확인 대기: 카드가 많으면 칸 안에서만 넘김 (2.8.2) */
  #v-home .grid>[data-w=focus]:not([hidden]){display:flex!important;flex-direction:column;justify-content:center}#v-home .grid>[data-w=focus]>h3{margin-bottom:2px}
  #v-home .grid>.w.clip>.wmore{display:inline-flex;align-items:center;position:absolute;right:10px;bottom:8px;z-index:2;min-height:26px;padding:0 12px;font-size:12px;border-radius:13px;background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.22)}
@@ -324,9 +326,9 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 </aside>
 <div>
 <header class="top">
- <h1>엠솔루션 현황판</h1><span class="st" id="st">불러오는 중…</span>
+ <span class="lg"><img src="img/msol-logo.jpg" alt="(주)엠솔루션" width="111" height="26"></span><h1>엠솔루션 현황판</h1><span class="st" id="st">불러오는 중…</span>
  <div class="sp"></div>
- <span class="who" id="who"></span><button class="out" id="out">로그아웃</button>
+ <button type="button" class="fxb" id="fxs" hidden>날씨 연출</button><span class="who" id="who"></span><button class="out" id="out">로그아웃</button>
  <select id="bgs" aria-label="배경 고르기"><option value="sky">배경: 하늘·보라</option><option value="dawn">배경: 새벽 호수</option><option value="sunset">배경: 노을 언덕</option><option value="sea">배경: 바다</option><option value="mount">배경: 산</option><option value="forest">배경: 숲</option><option value="field">배경: 들판</option><option value="night">배경: 밤하늘</option><option value="site">배경: 현장 사진</option><option value="gray">배경: 차분한 회색</option></select>
  <div class="clock"><small id="cd"></small><b id="ct">--:--</b></div>
 </header>
@@ -379,7 +381,8 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
    <div class="box"><input id="qi" maxlength="300" placeholder="주소 또는 문구" aria-label="QR 내용"><div id="qo" style="background:#fff;padding:10px;border-radius:8px;align-self:start"></div><p class="out" id="qm"></p></div></div>
   <div class="w tl"><div class="ic" style="background:#5b5fc7">D</div><h3>날짜 계산</h3><p>기한까지 남은 날, 시작일부터 지난 날을 셉니다(월~금 영업일 포함).</p><button class="open">열기</button>
    <div class="box"><div class="row"><input type="date" id="da" aria-label="시작일"><input type="date" id="db" aria-label="끝 날짜"></div><p class="out" id="dout">두 날짜를 고르세요.</p></div></div>
-  <div class="w tl"><div class="ic" style="background:#8a8f99">＋</div><h3>도구 추가 요청</h3><p>자주 하는 반복 작업을 알려 주시면 여기에 도구로 추가합니다. 예: 공문 번호 매기기, 엑셀 붙여넣기 정리.</p></div>
+  <div class="w tl"><div class="ic" style="background:#8a8f99">＋</div><h3>도구 추가 요청</h3><p>자주 하는 반복 작업을 알려 주시면 여기에 도구로 추가합니다. 예: 엑셀 붙여넣기 정리.</p></div>
+  <div class="w tl" id="dnw"><h3>문서번호 대장</h3><p>불러오는 중…</p></div>
  </div>
 </section>
 
@@ -400,7 +403,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.8.2'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.9'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -480,14 +483,14 @@ function phList(){const a=(PHOTOS||[]).map(e=>({t:'hist',at:e.at,id:e.id,cap:(e.
  const b=(D?.home||[]).filter(i=>i.kind==='shot'&&i.meta?.path).map(i=>({t:'shot',at:i.at,id:i.id,cap:(i.meta.line?i.meta.line+' ':'')+i.body,i,bucket:'center-photos',path:i.meta.path}));
  const c=H('photo').map(p=>({t:'old',at:p.at,id:p.id,cap:p.body,p,src:p.meta?.src}));
  return b.concat(a,c).sort((x,y)=>new Date(y.at)-new Date(x.at)).slice(0,14)}
-function strip(){const L=phList();let h=`<div class="ph add" tabindex="0" title="카톡 사진을 복사해서 여기서 Ctrl+V, 또는 끌어다 놓기"><div class="im"><label>＋<br>사진 붙여넣기<br><small>Ctrl+V · 끌어놓기</small><input type="file" accept="image/*" hidden id="pf"></label></div><div class="cap">불량·현장 사진</div></div>`;
+function strip(){const L=phList();let h=`<div class="ph add" tabindex="0" title="카톡 사진을 복사해서 여기서 Ctrl+V, 또는 끌어다 놓기"><div class="im"><label>＋<br>사진 붙여넣기<br><small>Ctrl+V · 끌어놓기</small><input type="file" accept="image/*" hidden id="pf"></label></div><div class="cap">불량·현장 사진</div></div><div class="ph imp" id="phimp" role="button" tabindex="0" title="핸드폰·카톡에 모아 둔 사진·기록을 이력데이터센터에 한꺼번에 올립니다 (대표·이성희)"><div class="im"><label>⇪<br>이력센터에<br>PC로 일괄 등록</label></div><div class="cap">여러 장·여러 건 한 번에</div></div>`;
  L.forEach((p,n)=>{h+=`<div class="ph ${p.t}" data-n="${n}" role="button" tabindex="0" aria-label="${esc(p.cap)} 크게 보기"><div class="im"${p.t==='old'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.src||'')?` style="background-image:url(${p.src})"`:''}></div><span class="tg">${p.t==='hist'?'이력':'올림'}</span><div class="cap">${esc(p.cap)}</div></div>`});
  if(!L.length)h+='<div class="ph"><div class="im"><small>최근 14일<br>사진 없음</small></div><div class="cap"></div></div>';
  $('strip').innerHTML=h;$('strip')._L=L;
  L.forEach((p,n)=>{if(!p.path)return;phURL(p.bucket,p.path).then(u=>{const el=$('strip').querySelector(`.ph[data-n="${n}"] .im`);if(el)el.style.backgroundImage=`url(${u})`}).catch(()=>{})});
  $('pf')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)shotForm(f)})}
-$('strip').addEventListener('click',e=>{const c=e.target.closest('.ph[data-n]');if(c)phOpen($('strip')._L[+c.dataset.n])});
-$('strip').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const c=e.target.closest('.ph[data-n]');if(c)phOpen($('strip')._L[+c.dataset.n])});
+$('strip').addEventListener('click',e=>{if(e.target.closest('#phimp')){window.MSOL_HIMPORT?.open();return}const c=e.target.closest('.ph[data-n]');if(c)phOpen($('strip')._L[+c.dataset.n])});
+$('strip').addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.closest('#phimp')){window.MSOL_HIMPORT?.open();return}const c=e.target.closest('.ph[data-n]');if(c)phOpen($('strip')._L[+c.dataset.n])});
 ['dragenter','dragover'].forEach(ev=>$('strip').addEventListener(ev,e=>{e.preventDefault();$('strip').classList.add('over')}));
 ['dragleave','drop'].forEach(ev=>$('strip').addEventListener(ev,e=>{e.preventDefault();$('strip').classList.remove('over');if(ev==='drop'){const f=[...(e.dataTransfer?.files||[])].find(f=>/^image\//.test(f.type));if(f)shotForm(f)}}));
 addEventListener('paste',e=>{if(location.hash&&location.hash!=='#home')return;if(/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;const it=[...(e.clipboardData?.items||[])].find(i=>/^image\//.test(i.type));if(!it)return;e.preventDefault();shotForm(it.getAsFile())});
@@ -576,9 +579,9 @@ let FM={forms:[]};
 const fmName=(f,v,old)=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),ext=(v.name.split('.').pop()||'xlsx').toLowerCase();return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${f.name.replace(/[\\/:*?"<>|]/g,'')}${old?`_${v.ver}판`:''}.${ext}`};
 async function fmLoad(){try{FM=await rpc('office_forms_list')||FM;fmRender()}catch(e){fail(e)}}
 function fmRender(){const ul=$('fml');if(!ul)return;
- ul.innerHTML=(FM.forms||[]).map(f=>{const v=(f.files||[])[0];return `<li><b>${esc(f.name)}${f.docno?` <small>${esc(f.docno)}</small>`:''}</b>${v?`<small>${v.ver}판 · ${esc(v.by)} · ${md(v.at)}</small><button type="button" data-fo="${esc(v.path)}" data-n="${esc(fmName(f,v))}">열기</button>${f.files.length>1?`<button type="button" data-fh="${f.id}">예전 판</button>`:''}`:f.url?`<small>엠솔 자체 양식</small><button type="button" data-fu2="${esc(f.url)}" data-n="${esc(fmName(f,{name:f.url}))}">열기</button>`:`<span class="no">원본 파일 아직 없음</span>`}${FM.admin?`<label class="shp">${v?'새 판 올리기':'파일 올리기'}<input type="file" data-fu="${f.id}" hidden accept=".xlsx,.xls,.xlsm,.ppt,.pptx,.doc,.docx,.pdf,.hwp,.hwpx"></label>`:''}</li>`}).join('')+(FM.admin?`<li><button type="button" id="fmadd">＋ 양식 추가</button></li>`:'')}
+ ul.innerHTML=(FM.forms||[]).map(f=>{const v=(f.files||[])[0];return `<li><b>${esc(f.name)}${f.docno?` <small>${esc(f.docno)}</small>`:''}</b>${v?`<small>${v.ver}판 · ${esc(v.by)} · ${md(v.at)}</small><button type="button" data-fo="${esc(v.path)}" data-n="${esc(fmName(f,v))}">열기</button>${f.files.length>1?`<button type="button" data-fh="${f.id}">예전 판</button>`:''}`:f.url?`<small>엠솔 자체 양식</small><button type="button" data-fu2="${esc(f.url)}" data-n="${esc(fmName(f,{name:f.url}))}">열기</button>`:`<span class="no">원본 파일 아직 없음</span>`}${/공문/.test(f.name)?`<button type="button" data-dnj="1" title="문서번호 대장에서 다음 번호를 받아 이 양식에 넣어 받습니다">번호 받아 쓰기</button>`:''}${FM.admin?`<label class="shp">${v?'새 판 올리기':'파일 올리기'}<input type="file" data-fu="${f.id}" hidden accept=".xlsx,.xls,.xlsm,.ppt,.pptx,.doc,.docx,.pdf,.hwp,.hwpx"></label>`:''}</li>`}).join('')+(FM.admin?`<li><button type="button" id="fmadd">＋ 양식 추가</button></li>`:'')}
 (function fmInit(){const ul=$('fml');if(!ul)return;
- ul.addEventListener('click',async e=>{const o=e.target.closest('[data-fo]');if(o){shGet(o.dataset.fo,o.dataset.n);return}
+ ul.addEventListener('click',async e=>{if(e.target.closest('[data-dnj]')){const d=$('dnw');d?.scrollIntoView({behavior:'smooth',block:'start'});const m=$('dnm');if(m&&m.value!=='letter'){m.value='letter';m.dispatchEvent(new Event('change',{bubbles:true}))}setTimeout(()=>$('dnt')?.focus(),300);return}const o=e.target.closest('[data-fo]');if(o){shGet(o.dataset.fo,o.dataset.n);return}
   const u2=e.target.closest('[data-fu2]');if(u2){const a=document.createElement('a');a.href=encodeURI(u2.dataset.fu2);a.download=u2.dataset.n;document.body.appendChild(a);a.click();a.remove();return}
   const h=e.target.closest('[data-fh]');if(h){const f=FM.forms.find(x=>x.id===+h.dataset.fh);dlg(`<div class="info" style="grid-column:1/-1"><h3>${esc(f.name)} 판 이력</h3><ul class="fml">${f.files.map(v=>`<li><b>${v.ver}판</b><small>${esc(v.by)} · ${md(v.at)} ${hm(v.at)} · ${fsz(v.size||0)}</small><button type="button" data-fo2="${esc(v.path)}" data-n="${esc(fmName(f,v,1))}">받기</button></li>`).join('')}</ul><p class="lk"><button type="button" data-close>닫기</button></p></div><button type="button" class="cl" data-close aria-label="닫기">×</button>`).querySelectorAll('[data-fo2]').forEach(b=>b.onclick=()=>shGet(b.dataset.fo2,b.dataset.n));return}
   if(e.target.id==='fmadd'){const n=prompt('양식 이름 (예: 작업표준서)');if(!n||!n.trim())return;const dn=prompt('문서번호 (없으면 비워 두세요. 예: MS-QC-05)')||'';try{await rpc('office_form_save',{name:n.trim(),docno:dn.trim()});await fmLoad();toast('양식 자리를 만들었습니다. 파일을 올려 주세요')}catch(x){fail(x)}}});
@@ -639,6 +642,33 @@ $('mnf').onsubmit=async e=>{e.preventDefault();const k=$('mnk').value,t=$('mnt')
  if(k==='event'&&!d){toast('일정은 날짜를 골라 주세요');$('mnd').focus();return}
  const meta=k==='event'?{d,...(h?{t:h}:{})}:(d?{due:d+'T'+(h||'18:00')}:{});
  $('mnt').value='';$('mnh').value='';await act('office_home_save',{kind:k,body:t,meta})};
+// 끌어다 놓기로 일정·할 일 넣기 (2.9): 업무 정리 카드나 낙서장에서 고른 글을 '내 일정·할 일' 칸에 놓으면 바로 들어감. 원래 글은 그대로 둠.
+// 글에 날짜·시각이 있으면 그 날 일정으로, 없으면 오늘 할 일로. 줄이 여러 개면 한 줄에 한 건(10건까지). 넣은 뒤 '고치기'로 바로 고침.
+function whenOf(t){const n=new Date(),z=x=>String(x).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`;let d=null,h=null,m;
+ const add=k=>{const x=new Date(n);x.setDate(x.getDate()+k);return x};
+ if(/오늘/.test(t))d=add(0);else if(/내일/.test(t))d=add(1);else if(/모레/.test(t))d=add(2);else if(/글피/.test(t))d=add(3);
+ if(!d&&(m=/(20\d\d)[-./](\d{1,2})[-./](\d{1,2})/.exec(t)))d=new Date(+m[1],m[2]-1,+m[3]);
+ if(!d&&(m=/(\d{1,2})\s*월\s*(\d{1,2})\s*일/.exec(t)||/(?:^|[^\d:])(\d{1,2})[/.](\d{1,2})(?![\d:])/.exec(t))){const mo=+m[1],dd=+m[2];if(mo>=1&&mo<=12&&dd>=1&&dd<=31){d=new Date(n.getFullYear(),mo-1,dd);if(d<add(-60))d.setFullYear(d.getFullYear()+1)}}
+ if(!d&&(m=/(다음\s*주|담주|이번\s*주)?\s*([월화수목금토일])요일/.exec(t))){const want='일월화수목금토'.indexOf(m[2]),day=n.getDay();if(m[1]&&/다음|담/.test(m[1])){const toMon=((8-day)%7)||7;d=add(toMon+(want+6)%7)}else d=add((want-day+7)%7)}
+ if((m=/(\d{1,2}):(\d{2})/.exec(t)))h=`${z(+m[1])}:${m[2]}`;
+ else if((m=/(오전|오후|아침|저녁|밤)?\s*(\d{1,2})\s*시\s*(?:(\d{1,2})\s*분|(반))?/.exec(t))){let H=+m[2];if(/오후|저녁|밤/.test(m[1]||'')&&H<12)H+=12;else if(!m[1]&&H>=1&&H<=6)H+=12;if(H<=23)h=`${z(H)}:${m[4]?'30':z(+(m[3]||0))}`}
+ return{d:d?iso(d):null,h}}
+let DROPPED=null;
+async function dropPlan(text){const lines=String(text||'').split(/\r?\n/).map(x=>x.replace(/^[\s\-•·*\d.)]+(?=\S)/,'').trim()).filter(x=>x.length>=2).slice(0,10);if(!lines.length)return;
+ const today=(()=>{const d=new Date(),z=x=>String(x).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}`})(),done=[];
+ for(const t of lines){const w=whenOf(t),ev=!!(w.d||w.h),d=w.d||today,meta=ev?{d,...(w.h?{t:w.h}:{}),from:'drop'}:{due:today+'T18:00',from:'drop'};
+  try{const r=await rpc('office_home_save',{kind:ev?'event':'todo',body:t.slice(0,300),meta});done.push({id:r?.id,k:ev?'event':'todo',t:t.slice(0,300),d,h:w.h||''})}catch(e){fail(e);break}}
+ await load();if(!done.length)return;DROPPED=done;
+ const b=$('mndrop');b.hidden=false;b.innerHTML=`<span>${done.length===1?`${done[0].k==='event'?'일정':'할 일'} ${esc(done[0].d.slice(5).replace('-','/'))}${done[0].h?' '+esc(done[0].h):''} · ${esc(done[0].t.slice(0,40))}`:`${done.length}건 넣었습니다`}</span>${done.length===1?'<button type="button" data-dp="fix">고치기</button>':''}<button type="button" data-dp="undo">되돌리기</button><button type="button" data-dp="x" aria-label="닫기">×</button>`;
+ clearTimeout(b._t);b._t=setTimeout(()=>{b.hidden=true},20000)}
+(function dropInit(){const w=document.querySelector('[data-w=mine]');if(!w)return;const b=document.createElement('div');b.id='mndrop';b.className='mndrop';b.hidden=true;w.appendChild(b);
+ w.addEventListener('dragover',e=>{const ty=[...(e.dataTransfer?.types||[])];if(!ty.includes('text/plain')||ty.includes('Files'))return;e.preventDefault();e.dataTransfer.dropEffect='copy';w.classList.add('dropon')});
+ w.addEventListener('dragleave',e=>{if(!w.contains(e.relatedTarget))w.classList.remove('dropon')});
+ w.addEventListener('drop',e=>{w.classList.remove('dropon');const t=e.dataTransfer?.getData('text/plain');if(!t)return;e.preventDefault();dropPlan(t)});
+ b.addEventListener('click',async e=>{const k=e.target.dataset.dp;if(!k||!DROPPED)return;const L=DROPPED;b.hidden=true;if(k==='x')return;
+  for(const o of L)if(o.id)await rpc('office_home_delete',{p_id:o.id}).catch(()=>{});await load();
+  if(k==='fix'){const o=L[0];$('mnk').value=o.k;$('mnk').onchange?.();$('mnt').value=o.t;$('mnd').value=o.d;$('mnh').value=o.h;$('mnt').focus();toast('고쳐서 ＋를 누르세요')}else toast('되돌렸습니다')});
+ document.getElementById('mx')?.addEventListener('dragstart',e=>{const p=e.target.closest?.('[data-mi]');if(!p)return;const x=H('mx').find(i=>i.id===+p.dataset.mi);e.dataTransfer.setData('text/plain',x?.body||p.textContent.trim());e.dataTransfer.effectAllowed='copy'})})();
 $('mnk').onchange=()=>{$('mnt').placeholder=$('mnk').value==='todo'?'할 일 (날짜 비우면 기한 없음)':'일정 (날짜 필수)'};
 $('mnl').onclick=e=>{const a=e.target.dataset;if(a.td)act('office_home_save',{id:+a.td,done:true},'완료했습니다',()=>rpc('office_home_save',{id:+a.td,done:false}).then(load));
  if(a.mx2)act('office_home_delete',{p_id:+a.mx2},'지웠습니다',()=>rpc('office_home_delete',{p_id:+a.mx2,p_restore:true}).then(load))};
@@ -735,14 +765,14 @@ async function stockCheck(L){const box=$('stc');if(!box)return;const cur=L[0],pr
 // ── 확인 대기 (안전·이력 원본에서 바로 읽음) ──
 function items(){
  const safe=(D.actions||[]).map(a=>({src:'safe:'+a.akey,team:a.team,title:String(a.label||'').replace(/^\[[^\]]+\]\s*/,''),code:(String(a.label||'').match(/^\[([^\]]+)\]/)||[])[1],kind:a.kind,status:a.status,due:a.due,over:a.due&&a.due<today()}));
- const hist=(D.cases||[]).map(c=>({src:'hist:case'+c.id,team:LINES()[c.line],line:c.line,title:c.title,first:c.first_at,last:c.last_at,age:days(c.first_at)}));
+ const hist=(D.cases||[]).map(c=>({src:'hist:case'+c.id,team:LINES()[c.line],line:c.line,title:c.title,first:c.first_at,last:c.last_at,age:days(c.first_at),recur:+c.recur||0}));
  return{safe,hist}}
 const cardFor=s=>(D.board||[]).find(c=>c.src===s&&c.col!=='완료');
 function wait(){const {safe,hist}=items(),f=x=>!flt||x.team===flt,S=safe.filter(f),Hh=hist.filter(f);
  const btn=x=>cardFor(x.src)?'<button disabled>칸반에 있음</button>':`<button data-up="${esc(x.src)}">칸반에 올리기</button>`;
  $('wWait').innerHTML=`<h3><span class="k">LIVE</span>확인 대기<span class="r">안전 ${S.length} · 이력 ${Hh.length}</span></h3>${flt?`<div class="flt">${esc(flt)}만 보는 중 <button id="clr">전체 보기</button></div>`:''}<div class="big">${S.length+Hh.length}<small>건</small></div><div class="wl">`+
   S.map(x=>`<div class="it ${x.over?'over':''}"><div class="m"><span class="tag">${esc(x.team)}</span>${esc(x.kind)} ${esc(x.code||'')} · ${esc(x.status)}<span class="age">${x.due?(x.over?'기한 '+md(x.due)+' 지남':'기한 '+md(x.due)):''}</span></div><div class="t">${esc(x.title)}</div><div class="act"><a href="${URLS.safety}" target="_blank" rel="noopener">안전앱에서 열기</a>${btn(x)}</div></div>`).join('')+
-  Hh.map(x=>`<div class="it run"><div class="m"><span class="tag">${esc(x.line)}</span>마지막 기록 ${md(x.last)}<span class="age">${x.age}일째</span></div><div class="t">${esc(x.title)}</div><div class="act"><a href="${URLS.hist}" target="_blank" rel="noopener">이력센터에서 열기</a>${btn(x)}</div></div>`).join('')+((S.length+Hh.length)?'':'<p class="empty">확인 대기 없음</p>')+'</div>';
+  Hh.map(x=>`<div class="it run"><div class="m"><span class="tag">${esc(x.line)}</span>마지막 기록 ${md(x.last)}<span class="age">${x.age}일째</span>${x.recur?`<span class="rc" title="같은 사건으로 묶인 재발 기록 수 (현장·PC 모두 포함)">반복 ${x.recur}회</span>`:''}</div><div class="t">${esc(x.title)}</div><div class="act"><a href="${URLS.hist}" target="_blank" rel="noopener">이력센터에서 열기</a>${btn(x)}</div></div>`).join('')+((S.length+Hh.length)?'':'<p class="empty">확인 대기 없음</p>')+'</div>';
  const td=today(),dates=Object.keys(D.tbm||{}).sort(),day=dates.includes(td)?td:dates[dates.length-1],T=Object.keys(D.plan||{}).filter(t=>!flt||t===flt);
  const tb=(D.tbm||{})[day]||{},pt=(D.patrol||{})[day]||{};
  $('wField').innerHTML=`<h3><span class="k">TBM</span>${day===td?'오늘':'최근'} 현장<span class="r">${day?md(day):''} 참석/계획</span></h3><div class="fd">`+(T.map(t=>{const b=tb[t]||{n:0,att:0,nulls:0},p=pt[t],pl=D.plan[t]||0;
@@ -755,7 +785,7 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-up]')?.dat
 function notes(){const L=H('note').slice().reverse();$('nl').innerHTML=L.map(x=>`<li><span class="tag">${esc(x.by)}</span><span>${esc(x.body)}</span><small>${md(x.at)}</small><button data-nx="${x.id}" aria-label="지우기">×</button></li>`).join('')||'<li style="color:var(--sub);font-size:13px;border:0">쪽지가 없습니다</li>'}
 $('nf').onsubmit=async e=>{e.preventDefault();const t=$('ni').value.trim();if(!t)return;$('ni').value='';await act('office_home_save',{kind:'note',body:t})};
 $('nl').onclick=e=>{const i=e.target.dataset.nx;if(i)act('office_home_delete',{p_id:+i},'지웠습니다',()=>rpc('office_home_delete',{p_id:+i,p_restore:true}))};
-function mx(){const L=H('mx');$('mx').innerHTML=QN.map((q,k)=>`<div class="q q${k}"><h4>${q}</h4>${L.filter(x=>(x.meta?.q|0)===k).map(x=>`<p data-mi="${x.id}" class="${x.done?'dn':''}${MXS===x.id?' sel':''}">${esc(x.body)}${MXS===x.id?`<span class="mxa"><button type="button" data-mxd>${x.done?'되살리기':'끝냄'}</button>${QN.map((q,j)=>j===k?'':`<button type="button" data-mxq="${j}" title="${q}로 옮기기">→${q.replace(/ · /,'·').replace('안 급함','안급').replace('덜 중요','덜중요')}</button>`).join('')}<button type="button" data-mxx>지우기</button></span>`:''}</p>`).join('')}<form data-mf="${k}"><input maxlength="200" placeholder="＋ 추가" aria-label="${q}에 추가"></form></div>`).join('')}
+function mx(){const L=H('mx');$('mx').innerHTML=QN.map((q,k)=>`<div class="q q${k}"><h4>${q}</h4>${L.filter(x=>(x.meta?.q|0)===k).map(x=>`<p draggable="true" data-mi="${x.id}" class="${x.done?'dn':''}${MXS===x.id?' sel':''}">${esc(x.body)}${MXS===x.id?`<span class="mxa"><button type="button" data-mxd>${x.done?'되살리기':'끝냄'}</button>${QN.map((q,j)=>j===k?'':`<button type="button" data-mxq="${j}" title="${q}로 옮기기">→${q.replace(/ · /,'·').replace('안 급함','안급').replace('덜 중요','덜중요')}</button>`).join('')}<button type="button" data-mxx>지우기</button></span>`:''}</p>`).join('')}<form data-mf="${k}"><input maxlength="200" placeholder="＋ 추가" aria-label="${q}에 추가"></form></div>`).join('')}
 $('mx').addEventListener('submit',async e=>{e.preventDefault();const k=+e.target.dataset.mf,inp=e.target.querySelector('input'),t=inp.value.trim();if(!t)return;inp.value='';await act('office_home_save',{kind:'mx',body:t,meta:{q:k}});$('mx').querySelector(`[data-mf="${k}"] input`)?.focus()});
 let MXS=null;
 $('mx').addEventListener('click',e=>{const t=e.target,id=+(t.closest('[data-mi]')?.dataset.mi||0);if(!id)return;const x=H('mx').find(i=>i.id===id);
@@ -773,8 +803,9 @@ $('lk').innerHTML=LINKS.map(l=>`<a href="${l.u}"${l.u.startsWith('http')?' targe
 
 // ── 날씨 (Open-Meteo, 키 없음) ──
 const WC={0:'맑음',1:'대체로 맑음',2:'구름 조금',3:'흐림',45:'안개',48:'안개',51:'이슬비',53:'이슬비',55:'이슬비',61:'비',63:'비',65:'강한 비',66:'어는 비',67:'어는 비',71:'눈',73:'눈',75:'많은 눈',77:'싸락눈',80:'소나기',81:'소나기',82:'강한 소나기',85:'눈보라',86:'눈보라',95:'뇌우',96:'우박 뇌우',99:'우박 뇌우'};
-async function weather(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.lon}&current=temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms`);if(!r.ok)throw 0;const j=await r.json(),c=j.current,d=j.daily;
+async function weather(){try{const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${WX.lat}&longitude=${WX.lon}&current=temperature_2m,weather_code,wind_speed_10m,wind_gusts_10m,precipitation,relative_humidity_2m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=1&wind_speed_unit=ms`);if(!r.ok)throw 0;const j=await r.json(),c=j.current,d=j.daily;
  const t=+c.temperature_2m,warn=t<=-5?'한파 주의: TBM에 보온·결빙 내용 넣기':t>=33?'폭염 주의: 휴식·물 공급 확인':'';
+ window.MSOL_FX?.set({code:+c.weather_code,t,wind:+c.wind_speed_10m,gust:+c.wind_gusts_10m,pr:+c.precipitation});
  $('wx').innerHTML=`<h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo · ${hm(c.time)}</span></h3><div class="now"><b>${Math.round(t)}°</b><span>${esc(WC[c.weather_code]||'')}</span></div><div class="d"><div>최고/최저<br><b>${Math.round(d.temperature_2m_max[0])}° / ${Math.round(d.temperature_2m_min[0])}°</b></div><div>강수확률<br><b>${d.precipitation_probability_max[0]??'-'}%</b></div><div>바람<br><b>${(+c.wind_speed_10m).toFixed(1)}m/s</b></div></div>${warn?`<p>${warn}</p>`:''}`}
  catch(e){$('wx').innerHTML='<h3><span class="k">WEATHER</span>당진 날씨</h3><p>날씨를 불러오지 못했습니다.</p>'}}
 
@@ -844,7 +875,9 @@ document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const b=e.
 $('wbk')?.addEventListener('click',()=>bigHome(null));addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wbk').hidden)bigHome(null)});
 addEventListener('resize',fitHome);addEventListener('hashchange',()=>setTimeout(fitHome,0));
 // 낙서장(pad.js) 연결: 내 정보, 내 설정 읽기·저장, 할 일 넣기, 공용방 작성칸에 글·파일 채우기(올리기는 본인이 누름)
-window.MSOL={me:()=>D?.me||{},prefMeta:()=>myPref()?.meta||{},savePrefMeta:p=>savePrefMeta(p),toast:(m,e)=>toast(m,null,e),
+window.MSOL={me:()=>D?.me||{},rpc:(fn,a)=>rpc(fn,a),reload:()=>load(),
+ upload:async(bucket,path,blob,type)=>{const r=await fetch(`${CFG.url}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':type||blob.type||'application/octet-stream','x-upsert':'false'},body:blob});if(!r.ok)throw new Error(`사진 올리기 실패 (${r.status})`);return path},
+ prefMeta:()=>myPref()?.meta||{},savePrefMeta:p=>savePrefMeta(p),toast:(m,e)=>toast(m,null,e),
  todo:t=>act('office_home_save',{kind:'todo',body:String(t).slice(0,300)},'내 할 일에 넣었습니다'),
  plan:(k,t,d,h)=>{const ev=k==='event';if(ev&&!d){toast('일정은 날짜를 골라 주세요',null,1);return Promise.resolve(false)}const meta=ev?{d,...(h?{t:h}:{}),from:'pad'}:(d?{due:d+'T'+(h||'18:00'),from:'pad'}:{from:'pad'});return(async()=>{try{await rpc('office_home_save',{kind:ev?'event':'todo',body:String(t).slice(0,300),meta});await load();toast(ev?'내 일정에 넣었습니다':'내 할 일에 넣었습니다');return true}catch(e){fail(e);return false}})()},
  share:async(text,files)=>{location.hash='share';await new Promise(r=>setTimeout(r,60));if(files&&files.length)await shAdd(files);if(text){const b=$('shb');b.value=(b.value?b.value+'\n':'')+String(text).slice(0,4000);shQueue()}toast('공유함 작성칸에 넣었습니다. 방을 고르고 공유하기를 누르세요')}};
@@ -862,6 +895,9 @@ setTimeout(verChk,30000);setInterval(()=>{if(!document.hidden)verChk()},10*60000
 if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},CFG.refreshSec*1000);setInterval(weather,30*60000);addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
 }
 </script>
-<script src="pad.js?v=2.8.2"></script>
+<script src="pad.js?v=2.9"></script>
+<script src="hist-import.js?v=2.9"></script>
+<script src="docno.js?v=2.9"></script>
+<script src="fx.js?v=2.9"></script>
 </body>
 </html>
