@@ -241,6 +241,7 @@ const CSS=`
 .pthumbs img{width:138px;height:100px;object-fit:contain;background:#eee;border-radius:6px;display:block}
 .pthumbs figcaption{margin-top:4px;word-break:break-all}.pthumbs .xx{position:absolute;top:2px;right:2px;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;font-size:13px}
 .pthumbs input{width:100%;margin-top:4px;font-size:12px!important;padding:4px 6px!important}
+.pthumbs .pu{margin-top:4px;width:100%;min-height:22px;padding:0;font-size:11px;border-radius:6px}.pthumbs s{opacity:.6}
 .pthumbs .mv{display:flex;gap:4px;margin-top:4px}.pthumbs .mv button{flex:1;min-height:22px;padding:0;font-size:11px}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .cbox{background:light-dark(#fff,#1f1d12);border-radius:12px;padding:12px 14px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
@@ -355,7 +356,7 @@ function dlgEl(){let d=$('padd');if(d)return d;d=doc.createElement('dialog');d.i
   <div class="bar"><label>긴 쪽 <select id="pmax"><option value="0">원래 크기</option><option value="2560">2560px</option><option value="1920" selected>1920px</option><option value="1280">1280px</option><option value="1024">1024px</option><option value="800">800px</option></select></label>
   <label>형식 <select id="pfmt"><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WEBP</option></select></label>
   <label>품질 <select id="pq"><option value=".9">좋게 90%</option><option value=".8" selected>보통 80%</option><option value=".65">작게 65%</option><option value=".5">아주 작게 50%</option></select></label></div>
-  <div class="bar"><button type="button" class="pri" data-p="get">바꿔서 받기</button><button type="button" data-p="pdf">PDF 한 파일로</button><button type="button" data-p="sheet">사진대지로 보내기</button><button type="button" data-p="share">공용방에 올리기</button><button type="button" data-p="clear">모두 빼기</button></div>
+  <div class="bar"><button type="button" class="pri" data-p="apply">용량 줄이기</button><button type="button" data-p="undo">원래대로</button><button type="button" data-p="get">내려받기</button><button type="button" data-p="pdf">PDF 한 파일로</button><button type="button" data-p="sheet">사진대지로 보내기</button><button type="button" data-p="share">공용방에 올리기</button><button type="button" data-p="clear">모두 빼기</button></div>
   <p class="hint" id="psum">사진은 이 브라우저 안에서만 바뀝니다. 원본 파일은 그대로입니다. 여러 장 받기는 묶음(zip) 한 파일로 받습니다.</p><div class="pthumbs" id="plist"></div></section>
  <section data-s="calc"><div class="cgrid">
   <div class="cbox"><h4>계산기</h4><input type="text" id="cin" inputmode="decimal" placeholder="예: (1200+350)×12 또는 50000+10%" style="width:100%;font-size:17px!important"><div class="big" id="cout">0</div>
@@ -429,23 +430,32 @@ function printImgs(urls,landscape){const f=doc.createElement('iframe');f.style.c
 
 // ── 사진: 용량 줄이기·형식 바꾸기·PDF 묶기 ──
 function photoUI(d){const z=$('pzone'),fi=$('pfile');z.onclick=e=>{if(e.target!==fi)fi.click()};fi.onchange=()=>{photoAdd([...fi.files]);fi.value=''};dropOn(z,photoAdd);
- ['pmax','pfmt','pq'].forEach(i=>$(i).onchange=photoSum);
+ ['pmax','pfmt','pq'].forEach(i=>$(i).onchange=()=>{if(P.ph.some(p=>p.o))photoApply().catch(x=>toast(x.message||String(x),1));else photoSum()});
  d.querySelector('section[data-s=photo]').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.px!=null){P.ph.splice(+b.dataset.px,1);photoList();return}
+  if(b.dataset.pu!=null){photoUndo(+b.dataset.pu);return}
   const a=b.dataset.p;if(!a)return;if(a==='clear'){P.ph=[];photoList();return}if(!P.ph.length)return toast('먼저 사진을 넣어 주세요');
+  if(a==='undo'){photoUndo();return}
   b.disabled=true;const tx=b.textContent;b.textContent='만드는 중…';try{
-   if(a==='get'){const out=await photoConv();if(out.length===1)dl(out[0],out[0].name);else dl(zipStore(await Promise.all(out.map(async f=>({name:f.name,data:await u8(f)})))),`사진_${stamp()}.zip`);
-    const o=P.ph.reduce((s,p)=>s+p.f.size,0),n=out.reduce((s,f)=>s+f.size,0);toast(`${fsz(o)} → ${fsz(n)}`)}
+   if(a==='apply')await photoApply();
+   if(a==='get'){const out=P.ph.map(p=>p.f);if(out.length===1)dl(out[0],out[0].name);else dl(zipStore(await Promise.all(out.map(async f=>({name:f.name,data:await u8(f)})))),`사진_${stamp()}.zip`)}
    if(a==='pdf'){const pages=[];for(const p of P.ph){const c=await fitCanvas(p.f,+$('pmax').value||2000);pages.push({jpeg:await u8(await toBlob(c,'image/jpeg',+$('pq').value)),w:c.width,h:c.height,...(c.width>c.height?{pw:841.89,ph:595.28}:{}),margin:20})}const b2=pdfFromJpegs(pages);dl(b2,`사진_${stamp()}.pdf`);toast(`PDF ${pages.length}쪽 · ${fsz(b2.size)}`)}
    if(a==='sheet'){sheetAdd(P.ph.map(p=>p.f));tab('sheet')}
-   if(a==='share'){const out=await photoConv();close();M().share?.('',out)}}
+   if(a==='share'){close();M().share?.('',P.ph.map(p=>p.f))}}
   catch(x){toast(x.message||String(x),1)}finally{b.disabled=false;b.textContent=tx}})}
 async function photoAdd(fs){for(const f of fs){if(!f||!/^image\//.test(f.type))continue;if(P.ph.length>=60){toast('한 번에 60장까지');break}P.ph.push({f,u:URL.createObjectURL(f)})}photoList()}
-function photoList(){$('plist').innerHTML=P.ph.map((p,i)=>`<figure><img src="${p.u}" alt=""><figcaption>${esc(p.f.name||'붙여넣은 사진')}<br>${fsz(p.f.size)}</figcaption><button type="button" class="xx" data-px="${i}" aria-label="빼기">×</button></figure>`).join('');photoSum()}
-function photoSum(){const o=P.ph.reduce((s,p)=>s+p.f.size,0);$('psum').textContent=P.ph.length?`${P.ph.length}장 · 지금 ${fsz(o)}. '바꿔서 받기'를 누르면 고른 크기·형식으로 바뀝니다. 원본은 그대로입니다.`:'사진은 이 브라우저 안에서만 바뀝니다. 원본 파일은 그대로입니다. 여러 장 받기는 묶음(zip) 한 파일로 받습니다.'}
+function photoList(){$('plist').innerHTML=P.ph.map((p,i)=>`<figure><img src="${p.u}" alt=""><figcaption>${esc(p.f.name||'붙여넣은 사진')}<br>${p.o?`<s>${fsz(p.o.size)}</s> → <b>${fsz(p.f.size)}</b>${p.dim?` · ${p.dim}`:''}`:fsz(p.f.size)}</figcaption>${p.o?`<button type="button" class="pu" data-pu="${i}">원래대로</button>`:''}<button type="button" class="xx" data-px="${i}" aria-label="빼기">×</button></figure>`).join('');photoSum()}
+function photoSum(){const o=P.ph.reduce((s,p)=>s+(p.o||p.f).size,0),n=P.ph.reduce((s,p)=>s+p.f.size,0),done=P.ph.filter(p=>p.o).length;
+ $('psum').textContent=!P.ph.length?'사진은 이 브라우저 안에서만 바뀝니다. 원본 파일은 그대로입니다.':done?`${P.ph.length}장 · ${fsz(o)} → ${fsz(n)} 로 줄였습니다. 이대로 PDF·사진대지·공용방으로 이어집니다. 크기·형식·품질을 바꾸면 원본에서 다시 줄입니다.`:`${P.ph.length}장 · 지금 ${fsz(o)}. '용량 줄이기'를 누르면 이 자리에서 바로 줄어듭니다. 원본은 '원래대로'로 되돌릴 수 있습니다.`}
+// 용량 줄이기: 그 자리에서 바꿈. 원본(p.o)은 남겨 두고, 다시 줄일 때는 늘 원본에서 줄임
+async function photoApply(){const max=+$('pmax').value,type=$('pfmt').value,q=+$('pq').value,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type],used={};let i=0;
+ for(const p of P.ph){i++;$('psum').textContent=`줄이는 중… ${i}/${P.ph.length}`;const src=p.o||p.f,c=await fitCanvas(src,max),b=await toBlob(c,type,q);
+  let n=(src.name&&src.name!=='image.png'?src.name.replace(/\.[^.]+$/,''):'사진_'+stamp());if(used[n])n+='_'+(++used[n]);else used[n]=1;
+  const f=new File([b],`${n}.${ext}`,{type});if(f.size>=src.size&&src.type===type){if(p.o){p.f=p.o;p.o=null;p.dim='';URL.revokeObjectURL(p.u);p.u=URL.createObjectURL(p.f)}continue}// 줄지 않으면 원본 그대로
+  p.o=src;p.f=f;p.dim=c.width+'×'+c.height;URL.revokeObjectURL(p.u);p.u=URL.createObjectURL(f)}
+ photoList();const o=P.ph.reduce((s,p)=>s+(p.o||p.f).size,0),n=P.ph.reduce((s,p)=>s+p.f.size,0);toast(`${fsz(o)} → ${fsz(n)} 로 줄였습니다`)}
+function photoUndo(i){(i==null?P.ph:[P.ph[i]]).forEach(p=>{if(!p||!p.o)return;p.f=p.o;p.o=null;p.dim='';URL.revokeObjectURL(p.u);p.u=URL.createObjectURL(p.f)});photoList()}
 async function fitCanvas(f,max){const im=await loadImg(f),k=max?Math.min(1,max/Math.max(im.width,im.height)):1,c=doc.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);im.close?.();return c}
-async function photoConv(){const max=+$('pmax').value,type=$('pfmt').value,q=+$('pq').value,ext={'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[type],out=[],used={};
- for(const p of P.ph){const c=await fitCanvas(p.f,max),b=await toBlob(c,type,q);let n=(p.f.name&&p.f.name!=='image.png'?p.f.name.replace(/\.[^.]+$/,''):'사진_'+stamp());if(used[n])n+='_'+(++used[n]);else used[n]=1;out.push(new File([b],`${n}.${ext}`,{type}))}return out}
 
 // ── 계산기 ──
 function calcUI(){const ci=$('cin'),co=$('cout'),run=()=>{try{const v=calc(ci.value);co.textContent=v==null?'0':nf(v);co.style.color=''}catch(e){co.textContent=e.message;co.style.color='#b33'}};
