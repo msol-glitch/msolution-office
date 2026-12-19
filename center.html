@@ -848,6 +848,12 @@ if(location.hash==='#photo-import'){msg(null,'<b>대여자산 사진 올리기</
  document.getElementById('phin').onchange=async e=>{const fs=[...e.target.files];let ok=0,ng=[];for(const f of fs){if(!/^[A-Za-z0-9_.-]{1,80}\.(jpg|jpeg|png|webp)$/i.test(f.name)){ng.push(f.name);continue}
   const r=await fetch(`${U}/storage/v1/object/center-photos/ph/${encodeURIComponent(f.name)}`,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+await tok(),'Content-Type':f.type||'image/jpeg','x-upsert':'false'},body:f});if(r.ok)ok++;else ng.push(f.name);document.getElementById('phst').textContent=`올림 ${ok} · 못 올림 ${ng.length}`}
   document.getElementById('phst').textContent=`끝: 올림 ${ok}장 · 못 올림 ${ng.length}장${ng.length?' ('+ng.slice(0,5).join(', ')+(ng.length>5?' …':'')+')':''} · 이미 있는 사진은 덮지 않습니다`}}
+// 현황판 실사 표지에서 동을 눌러 들어온 경우: 그 확대된 그림을 잠깐 덮어 두었다가 3D가 그 동으로 다가가는 동안 흐리게 걷어 냄 (12/19)
+try{const z=JSON.parse(sessionStorage.getItem('msol-cover-zoom')||'null');sessionStorage.removeItem('msol-cover-zoom');
+ if(z&&Date.now()-z.at<20000&&/^cover_\d{8,14}\.(jpg|jpeg|png|webp)$/i.test(z.name||'')&&Array.isArray(z.box)){
+  const ov=document.createElement('div');ov.id='cxcov';ov.setAttribute('aria-hidden','true');ov.style.cssText='position:fixed;inset:0;z-index:70;background:#1e1f22;opacity:1;transition:opacity .9s ease;pointer-events:none';document.body.appendChild(ov);
+  ph(z.name).then(u=>{const im=new Image();im.onload=()=>{const w=im.naturalWidth,h=im.naturalHeight,b=z.box;ov.innerHTML=`<svg viewBox="${b[0]*w} ${b[1]*h} ${b[2]*w} ${b[3]*h}" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block;opacity:.15"><image href="${u}" width="${w}" height="${h}"/></svg>`};im.src=u}).catch(()=>{});
+  setTimeout(()=>{ov.style.opacity='0';setTimeout(()=>ov.remove(),1000)},1300)}}catch(e){}
 // 원래 화면 실행 (배치 저장 때 서버에도 올리도록 storeLay에 연결 — 2.9.1)
 const sc=document.createElement('script');sc.textContent=document.getElementById('cmain').textContent;document.body.appendChild(sc);
 })();

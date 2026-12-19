@@ -347,7 +347,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
   <div class="w" data-w="mx"><h3><span class="k">MATRIX</span>업무 정리<span class="r">나만 보임 · 누르면 메뉴</span></h3><div class="mx" id="mx"></div></div>
   <div class="w wx" id="wx" data-w="wx"><h3><span class="k">WEATHER</span>당진 날씨<span class="r">Open-Meteo</span></h3><p>불러오는 중…</p></div>
   <div class="w" data-w="link"><h3><span class="k">LINK</span>바로가기</h3><div class="links" id="lk"></div></div>
-  <div class="w" data-w="factory"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="center.html#prod">크게 보기</a></span></h3><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
+  <div class="w" data-w="factory"><h3><span class="k">FACTORY</span>공장<span class="r"><a href="center.html#prod">크게 보기</a></span></h3><div id="fcv" hidden></div><svg id="mini" role="img" aria-label="공장 동별 현황 축소판" style="width:100%;height:auto;display:block"></svg></div>
  </div>
 <div id="wbk" hidden></div>
 </section>
@@ -403,7 +403,7 @@ html,body,*{scrollbar-width:none}*::-webkit-scrollbar{display:none;width:0;heigh
 'use strict';
 {
 // ── 설정 (공개용 키: 실제 권한은 DB 로그인·역할 검사가 결정) ──
-const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.9'};
+const CFG={url:'https://ettopqmqnjzktdfygtuz.supabase.co',key:'sb_publishable_2XOscbG2JvfZyCGKiwyj9g_8_4k5G-P',idleMinutes:30,refreshSec:60,version:'home-2.9.1'};
 // 다른 프로그램 주소 (승인된 회사 웹앱만)
 const URLS={safety:'https://msol-glitch.github.io/msolution-safety-check/p.html',safetyCeo:'https://msol-glitch.github.io/msolution-safety-check/c.html',hist:'https://msol-glitch.github.io/msol-qms/history.html',parts:'https://msol-glitch.github.io/msol-qms/safety-parts.html'};
 const LINKS=[
@@ -875,13 +875,14 @@ document.querySelector('#v-home .grid')?.addEventListener('click',e=>{const b=e.
 $('wbk')?.addEventListener('click',()=>bigHome(null));addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('wbk').hidden)bigHome(null)});
 addEventListener('resize',fitHome);addEventListener('hashchange',()=>setTimeout(fitHome,0));
 // 낙서장(pad.js) 연결: 내 정보, 내 설정 읽기·저장, 할 일 넣기, 공용방 작성칸에 글·파일 채우기(올리기는 본인이 누름)
-window.MSOL={me:()=>D?.me||{},rpc:(fn,a)=>rpc(fn,a),reload:()=>load(),
+window.MSOL={me:()=>D?.me||{},rpc:(fn,a)=>rpc(fn,a),reload:()=>load(),token:()=>token(),sb:{url:CFG.url,key:CFG.key},
+ teamStatus:()=>{if(!D)return{};const {safe,hist}=items(),o={};for(const x of safe)if(x.team)(o[x.team]=o[x.team]||{s:0,h:0}).s++;for(const x of hist)if(x.team)(o[x.team]=o[x.team]||{s:0,h:0}).h++;return o},
  upload:async(bucket,path,blob,type)=>{const r=await fetch(`${CFG.url}/storage/v1/object/${bucket}/${path.split('/').map(encodeURIComponent).join('/')}`,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+await token(),'Content-Type':type||blob.type||'application/octet-stream','x-upsert':'false'},body:blob});if(!r.ok)throw new Error(`사진 올리기 실패 (${r.status})`);return path},
  prefMeta:()=>myPref()?.meta||{},savePrefMeta:p=>savePrefMeta(p),toast:(m,e)=>toast(m,null,e),
  todo:t=>act('office_home_save',{kind:'todo',body:String(t).slice(0,300)},'내 할 일에 넣었습니다'),
  plan:(k,t,d,h)=>{const ev=k==='event';if(ev&&!d){toast('일정은 날짜를 골라 주세요',null,1);return Promise.resolve(false)}const meta=ev?{d,...(h?{t:h}:{}),from:'pad'}:(d?{due:d+'T'+(h||'18:00'),from:'pad'}:{from:'pad'});return(async()=>{try{await rpc('office_home_save',{kind:ev?'event':'todo',body:String(t).slice(0,300),meta});await load();toast(ev?'내 일정에 넣었습니다':'내 할 일에 넣었습니다');return true}catch(e){fail(e);return false}})()},
  share:async(text,files)=>{location.hash='share';await new Promise(r=>setTimeout(r,60));if(files&&files.length)await shAdd(files);if(text){const b=$('shb');b.value=(b.value?b.value+'\n':'')+String(text).slice(0,4000);shQueue()}toast('공유함 작성칸에 넣었습니다. 방을 고르고 공유하기를 누르세요')}};
-function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);twinUpdate();setBg(curBg());stockW();badges();window.MSOL_PAD?.sync();fitHome()}
+function render(){if(!D)return;top();fillLines();strip();phLoad();wait();notes();mx();mine();applyLayout();nag();board();plan($('sv'));plan($('mini'),1);window.MSOL_COVER?.draw();twinUpdate();setBg(curBg());stockW();badges();window.MSOL_PAD?.sync();fitHome()}
 
 // 공장 화면 = 데이터종합센터 실측판(center.html). 이전 상세 트윈(평면 v55)은 twin.html로 그대로 둠
 // 공장 트윈은 현황판 안 작은 창이 아니라 바로 큰 화면(center.html)으로 엶
@@ -899,5 +900,6 @@ if(!S)gate();else{load();weather();setInterval(()=>{if(!document.hidden)load()},
 <script src="hist-import.js?v=2.9"></script>
 <script src="docno.js?v=2.9"></script>
 <script src="fx.js?v=2.9"></script>
+<script src="cover.js?v=2.9.1"></script>
 </body>
 </html>
