@@ -208,7 +208,6 @@ img.noph{min-height:60px;background:#eee}
 <script type="text/plain" id="cmain">
 {
 const D=window.__D;
-;
 const GATES=[
  {id:'prod',n:'생산관리',s:'의뢰서 · 생산 위치'},
  {id:'mat',n:'자재관리',s:'대여자산 · 부자재'},
@@ -250,12 +249,13 @@ const groups={};   // team id -> {bld, eq:[], tape:[]}
 const labels=[],flags=[],objs=[];
 function lab(text,cls,x,y,z,on){const e=document.createElement('div');e.className='lb '+(cls||'');e.innerHTML=text;fig.appendChild(e);const l={e,x,y,z};labels.push(l);if(on)e.onclick=on;return l}
 
-/* 건물과 마당 */
+/* 건물과 마당 — 실내 바닥은 초록 (12/19 대표님) */
+const FLOORM=D.floor!=null?M(D.floor):C.fl;
 D.teams.forEach(t=>{
  const g=new THREE.Group();S.add(g);groups[t.id]={g,eq:[],tape:[],t};
  if(t.kind==='ground'){const m=box(g,t.w,0.04,t.d,t.x,-0.5,t.z,t.col?M(t.col):C.as);m.receiveShadow=true;m.userData.team=t.id;objs.push(m);g.userData.ground=true}
  else{
-  const rz=t.raise||0,op=t.open||'';const fl=box(g,t.w,0.5+rz,t.d,t.x,-0.5,t.z,C.fl);fl.userData.team=t.id;objs.push(fl);
+  const rz=t.raise||0,op=t.open||'';const fl=box(g,t.w,0.5+rz,t.d,t.x,-0.5,t.z,FLOORM);fl.userData.team=t.id;objs.push(fl);
   if(rz&&op.includes('E')){box(g,0.12,0.04,t.d,t.x+t.w/2-0.06,rz,t.z,C.y)}
   const hw=1.4,th=0.3;
   box(g,t.w,hw,th,t.x,rz,t.z-t.d/2+th/2,C.w);box(g,t.w,hw,th,t.x,rz,t.z+t.d/2-th/2,C.w);
@@ -332,17 +332,21 @@ const pathM=MM(0x5f8f72);
 /* 배치 수정: 대표님이 옮기고·없애고·추가한 것 (이 기기에만 저장) */
 const LL='msol-center-layout-v1';let LAY={};try{LAY=JSON.parse(localStorage.getItem(LL)||'{}')}catch(_){}
 if(!Array.isArray(LAY.__add))LAY.__add=[];
-const storeLay=()=>{try{localStorage.setItem(LL,JSON.stringify(LAY))}catch(_){}};
+const storeLay=()=>{try{localStorage.setItem(LL,JSON.stringify(LAY))}catch(_){}try{window.__pushLay&&window.__pushLay(LAY)}catch(_){}};/* 현황판: 손 배치를 회사 서버에도 저장 (12/19) */
 /* 판에서 동을 옮겼을 때(예: 가운데 동·3팀 위로 3 m) 손으로 옮겨 둔 자리도 같이 옮김 — 한 번만 */
 const SHF=D.shift,SHT=new Set(D.teams.filter(t=>t.id==='vac'||t.id==='t3'||t.id==='gap').map(t=>t.id));
 const shNeed=SHF&&!(LAY.__sh&&LAY.__sh[SHF.id]);
 const NM={bench:'작업대',table:'검사대',vision:'비전설비',pab:'초음파 융착기',machine:'설비',conv:'컨베이어',rack:'랙',buffer:'버퍼',plt:'PLT',cart:'대차',mcart:'금형대차',jig:'지그',chiller:'칠러',board:'게시대',term:'단말기',boxes:'상자',pltG:'PLT (회색 박스)',pltK:'PLT (선반형)',bag:'스크랩 통',panel:'분전반',water:'정수기',sdoor:'미닫이문',gate:'슬라이딩 도어',worker:'작업자',office:'사무실',mold:'금형',inj:'사출기'};
 const ADDT=['plt','pltG','pltK','cart','mcart','bench','table','vision','pab','machine','conv','rack','buffer','jig','chiller','board','boxes','bag','panel','term','water','sdoor','gate','worker'];
 const nm=e=>e.n||NM[e.type]||e.type;
-const EKEY=[];{const cnt={};D.eq.forEach((e,i)=>{const b=e.t+'|'+(e.c||'')+'|'+e.n+'|'+e.type;cnt[b]=(cnt[b]||0)+1;EKEY[i]=b+'|'+cnt[b];e.o={x:e.x,z:e.z,r:e.r||0,n:e.n};const v=LAY[EKEY[i]];
+let bkDirty=0;const EKEY=[];{const cnt={};D.eq.forEach((e,i)=>{const b=e.t+'|'+(e.c||'')+'|'+e.n+'|'+e.type;cnt[b]=(cnt[b]||0)+1;EKEY[i]=b+'|'+cnt[b];e.bdel=!!e.del;e.del=e.bdel;e.o={x:e.x,z:e.z,r:e.r||0,n:e.n};let v=LAY[EKEY[i]];
  if(v&&shNeed&&e.sh&&!v.del)v.z=Math.round((v.z+SHF.dz)*10)/10;
+ if(v&&(v.del?e.bdel:!e.bdel&&!v.n&&Math.abs(v.x-e.x)<0.06&&Math.abs(v.z-e.z)<0.06&&Math.abs((v.r||0)-(e.r||0))<1e-3)){delete LAY[EKEY[i]];v=null;bkDirty=1}
  if(v){if(v.del)e.del=true;else{e.x=v.x;e.z=v.z;e.r=v.r;if(v.n)e.n=v.n}}})}
 if(shNeed){LAY.__add.forEach(a=>{if(SHT.has(a.t))a.z=Math.round((a.z+SHF.dz)*10)/10})}
+/* 12/19 손 배치를 판에 고정: 이 기기에 따로 추가해 둔 같은 것은 겹치지 않게 정리(한 번만) */
+if(D.baked&&LAY.__bk!==D.baked){const near=(a,b)=>Math.abs(a-b)<0.06;const BE=D.eq.filter(e=>e.bk);LAY.__add=LAY.__add.filter(a=>!BE.some(e=>e.t===a.t&&e.type===a.type&&near(e.x,a.x)&&near(e.z,a.z)));
+ const BT=D.tape.filter(p=>p.bk);LAY.__tadd=(Array.isArray(LAY.__tadd)?LAY.__tadd:[]).filter(a=>!BT.some(p=>p.t===a.t&&!!p.ln===!!a.ln&&(p.fl!=null)===(a.fl!=null)&&near(p.x,a.x)&&near(p.z,a.z)&&near(p.w,a.w)&&near(p.d,a.d)));LAY.__bk=D.baked;bkDirty=1}
 LAY.__add.forEach(a=>{if(!TM[a.t]||!a.type)return;const i=D.eq.length;D.eq.push({t:a.t,type:a.type,n:a.n,x:a.x,z:a.z,r:a.r||0,add:a.id,o:{x:a.x,z:a.z,r:a.r||0,n:a.n}});EKEY[i]='add|'+a.id});
 const G3=[],LB=[],FL=[];let EDIT=false;
 /* 옮긴 것은 지금 놓인 팀 블록 소속으로 (저장 키는 원래 팀 그대로라 저장된 배치는 유지) */
@@ -366,10 +370,11 @@ const deg=e=>((Math.round((e.r||0)*90)%360)+360)%360;
 if(!LAY.__tape||typeof LAY.__tape!=='object')LAY.__tape={};if(!Array.isArray(LAY.__tadd))LAY.__tadd=[];
 const TG=[],TL=[],TKEY=[];let selT=null,drawK=null,drawFl=0x5a8a5f;
 const tkind=p=>p.fl!=null?'바닥':p.ln?'선':'라인테이프';
-{const cnt={};D.tape.forEach((p,i)=>{const b=p.t+'|'+p.n;cnt[b]=(cnt[b]||0)+1;TKEY[i]=b+'|'+cnt[b];p.o={x:p.x,z:p.z,w:p.w,d:p.d,n:p.n};const v=LAY.__tape[TKEY[i]];
+{const cnt={};D.tape.forEach((p,i)=>{const b=p.t+'|'+p.n;cnt[b]=(cnt[b]||0)+1;TKEY[i]=b+'|'+cnt[b];p.bdel=!!p.del;p.del=p.bdel;p.o={x:p.x,z:p.z,w:p.w,d:p.d,n:p.n};let v=LAY.__tape[TKEY[i]];if(v&&p.bdel){delete LAY.__tape[TKEY[i]];v=null;bkDirty=1}
  if(v&&shNeed&&p.sh&&!v.del)v.z=Math.round((v.z+SHF.dz)*10)/10;
  if(v){if(v.del)p.del=true;else Object.assign(p,{x:v.x,z:v.z,w:v.w,d:v.d,n:v.n||p.n})}})}
 if(shNeed){LAY.__tadd.forEach(a=>{if(SHT.has(a.t))a.z=Math.round((a.z+SHF.dz)*10)/10});LAY.__sh=Object.assign(LAY.__sh||{},{[SHF.id]:1});storeLay()}
+if(bkDirty)storeLay();
 LAY.__tadd.forEach(a=>{if(!TM[a.t])return;const i=D.tape.length;const q={t:a.t,n:a.n,x:a.x,z:a.z,w:a.w,d:a.d,add:a.id,o:{x:a.x,z:a.z,w:a.w,d:a.d,n:a.n}};if(a.ln)q.ln=1;if(a.fl!=null)q.fl=a.fl;if(a.gy)q.gy=1;D.tape.push(q);TKEY[i]='add|'+a.id});
 function mkTape(i,dim){const p=D.tape[i],G=groups[p.t],y=p.gy?-0.455:(TM[p.t].kind==='ground'?-0.465:-0.005)+(TM[p.t].raise||0);
  let g=TG[i];if(g){while(g.children.length){const c=g.children.pop();c.geometry.dispose()}}
@@ -389,7 +394,7 @@ function tapeAt(cx,cy){if(!focus)return -1;const b=R.domElement.getBoundingClien
  return hits.length?hits[0].object.parent.userData.ti:-1}
 function saveTape(i){const p=D.tape[i],o=p.o,k=TKEY[i];
  if(p.add){const j=LAY.__tadd.findIndex(a=>a.id===p.add);if(p.del){if(j>=0)LAY.__tadd.splice(j,1)}else{const a={id:p.add,t:p.t,n:p.n,x:p.x,z:p.z,w:p.w,d:p.d};if(p.ln)a.ln=1;if(p.fl!=null)a.fl=p.fl;if(p.gy)a.gy=1;if(j>=0)LAY.__tadd[j]=a;else LAY.__tadd.push(a)}}
- else if(!p.del&&p.x===o.x&&p.z===o.z&&p.w===o.w&&p.d===o.d&&p.n===o.n)delete LAY.__tape[k];
+ else if(!!p.del===!!p.bdel&&p.x===o.x&&p.z===o.z&&p.w===o.w&&p.d===o.d&&p.n===o.n)delete LAY.__tape[k];
  else LAY.__tape[k]=p.del?{del:true}:{x:p.x,z:p.z,w:p.w,d:p.d,n:p.n!==o.n?p.n:undefined};
  storeLay()}
 const tsz=v=>Math.round(Math.max(0.5,Math.min(60,v))*10)/10;
@@ -406,7 +411,7 @@ function drawEnd(){const i=drag.ti;if(i==null)return false;const p=D.tape[i],ok=
  if(!ok){p.del=true;placeTape(i);return false}p.gy=inTeam(p.t,p.x,p.z)?undefined:1;if(!p.gy)delete p.gy;p.o={x:p.x,z:p.z,w:p.w,d:p.d,n:p.n};mkTape(i,true);saveTape(i);drawK=null;fig.classList.remove('drawing');pickTape(i);return true}
 function drawCancel(){if(drag&&drag.ti!=null){D.tape[drag.ti].del=true;placeTape(drag.ti)}}
 function delTape(i){D.tape[i].del=true;placeTape(i);saveTape(i);if(selT===i)selT=null;hiTape()}
-function resetTape(i){const p=D.tape[i];if(p.add)p.del=true;else{Object.assign(p,p.o);delete p.o.o;p.o={x:p.x,z:p.z,w:p.w,d:p.d,n:p.n};p.del=false}mkTape(i,true);saveTape(i)}
+function resetTape(i){const p=D.tape[i];if(p.add)p.del=true;else{Object.assign(p,p.o);delete p.o.o;p.o={x:p.x,z:p.z,w:p.w,d:p.d,n:p.n};p.del=!!p.bdel}mkTape(i,true);saveTape(i)}
 function addTape(){if(!focus)return;const t=TM[focus],p={t:focus,n:'라인테이프 (추가)',w:3,d:2,x:snap(Math.max(t.x-t.w/2+1.6,Math.min(t.x+t.w/2-1.6,tgt.x))),z:snap(Math.max(t.z-t.d/2+1.1,Math.min(t.z+t.d/2-1.1,tgt.z))),add:Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
  p.o={x:p.x,z:p.z,w:p.w,d:p.d,n:p.n};const i=D.tape.length;D.tape.push(p);TKEY[i]='add|'+p.add;mkTape(i,true);saveTape(i);pickTape(i)}
 function pickTape(i){sel=null;selT=i;hiTape();render()}
@@ -420,10 +425,10 @@ function placeEq(i){moveHome(i);const e=D.eq[i],g=G3[i];g.position.x=e.x;g.posit
  if(LB[i]){LB[i].x=e.x;LB[i].z=e.z;LB[i].e.innerHTML='<i class="dot"></i>'+esc(nm(e))}if(FL[i]){FL[i].x=e.x;FL[i].z=e.z}}
 function saveEq(i){const e=D.eq[i],o=e.o;
  if(e.add){const k=LAY.__add.findIndex(a=>a.id===e.add);if(e.del){if(k>=0)LAY.__add.splice(k,1)}else{const a={id:e.add,t:e.t,type:e.type,n:e.n,x:e.x,z:e.z,r:e.r||0};if(k>=0)LAY.__add[k]=a;else LAY.__add.push(a)}}
- else if(!e.del&&e.x===o.x&&e.z===o.z&&(e.r||0)===o.r&&e.n===o.n)delete LAY[EKEY[i]];
+ else if(!!e.del===!!e.bdel&&e.x===o.x&&e.z===o.z&&(e.r||0)===o.r&&e.n===o.n)delete LAY[EKEY[i]];
  else LAY[EKEY[i]]=e.del?{del:true}:{x:e.x,z:e.z,r:e.r||0,n:e.n!==o.n?e.n:undefined};
  storeLay()}
-function resetEq(i){const e=D.eq[i];if(e.add){e.del=true}else{e.x=e.o.x;e.z=e.o.z;e.r=e.o.r;e.n=e.o.n;e.del=false}placeEq(i);saveEq(i)}
+function resetEq(i){const e=D.eq[i];if(e.add){e.del=true}else{e.x=e.o.x;e.z=e.o.z;e.r=e.o.r;e.n=e.o.n;e.del=!!e.bdel}placeEq(i);saveEq(i)}
 function turnEq(i,d){const e=D.eq[i];e.r=Math.round((((e.r||0)+d/90)%4+4)%4*1e6)/1e6;placeEq(i);saveEq(i)}
 function delEq(i){const e=D.eq[i];e.del=true;placeEq(i);saveEq(i);if(sel===i)sel=null}
 function addEq(type){if(!focus)return;const t=TM[focus],e={t:focus,type,n:NM[type]+' (추가)',x:snap(Math.max(t.x-t.w/2+0.5,Math.min(t.x+t.w/2-0.5,tgt.x))),z:snap(Math.max(t.z-t.d/2+0.5,Math.min(t.z+t.d/2-0.5,tgt.z))),r:0,add:Date.now().toString(36)+Math.random().toString(36).slice(2,5)};
@@ -675,7 +680,7 @@ function editBlock(){if(!EDIT)return '';const n=movedList().length+tapeList().le
  else if(sel!==null){const e=D.eq[sel];cur=`<div class="row"><b>고른 것</b><span class="st">오른쪽 ${e.x.toFixed(1)} · 앞뒤 ${e.z.toFixed(1)} m · ${deg(e)}도</span></div>
   <label class="edn">이름<input id="edName" value="${esc(nm(e))}" maxlength="30"></label>
   <div class="acts"><button data-ed="l15">↺ 15도</button><button data-ed="r15">↻ 15도</button><button data-ed="r90">90도</button><button data-ed="del" class="danger">없애기</button>${e.add?'':'<button data-ed="reset">원래대로</button>'}</div>`}
- else cur=`<p class="empty">${focus?'옮길 것을 끌거나, 누르면 돌리기·없애기가 나와요. 노란 라인테이프·그린 바닥은 테두리를 누르면 늘이기·줄이기·없애기, 끌면 옮기기예요. 빈 바닥을 끌면 화면이 움직여요.':'팀 블록을 먼저 누르면 그 팀 안에서 고칠 수 있어요.'}</p>`;
+ else cur=`<p class="empty">${focus?'옮길 것을 끌거나, 누르면 돌리기·없애기가 나와요. 노란 라인테이프·그린 바닥은 테두리를 누르면 늘이기·줄이기·없애기, 끌면 옮기기예요. 빈 바닥을 끌면 화면이 움직여요.':'팀 블록이나 앞마당·자재창고(야외)를 먼저 누르면 그 안에서 고칠 수 있어요. 오른쪽 목록에서 골라도 돼요.'}</p>`;
  const add=focus?`<div class="acts"><select id="edType">${ADDT.map(t=>`<option value="${t}">${NM[t]}</option>`).join('')}</select><button data-ed="add">화면 가운데에 추가</button><button data-ed="tadd">라인테이프 추가</button></div>
   <div class="acts"><button data-ed="dsdoor">미닫이문 추가</button><button data-ed="dgate">슬라이딩 도어 추가</button></div>
   ${drawK?`<div class="acts drawon"><b>바닥에서 끌어 ${drawK==='floor'?'바닥':drawK==='line'?'선':'라인테이프'}을 그리세요</b><button data-ed="dcancel">그리기 취소</button></div>`
@@ -725,7 +730,7 @@ function render(){
   const fl=D.teams.filter(t=>t.flag).concat([]);
   panel.innerHTML=`<div class="ph"><h2>공장 전체</h2><small>실제 비율 배치 · 실측 전 · 사내용</small></div>`+
    sigLine(`<b>${esc(g)}</b> · 데이터 연결 전`)+
-   `<div class="list">${D.teams.filter(t=>t.kind!=='ground'&&t.id!=='gap').map(t=>`<button data-team="${t.id}">${esc(t.n)}<small>약 ${t.w}×${t.d} m</small></button>`).join('')}</div>`+
+   `<div class="list">${D.teams.filter(t=>t.kind!=='ground'&&t.id!=='gap').map(t=>`<button data-team="${t.id}">${esc(t.n)}<small>약 ${t.w}×${t.d} m</small></button>`).join('')}${D.teams.filter(t=>t.kind==='ground').map(t=>`<button data-team="${t.id}">${esc(t.n)}<small>야외 · 약 ${t.w}×${t.d} m</small></button>`).join('')}</div>`+
    sec('현장 줄자 확인',`${CHECK.length}곳`,`<ol class="chk">${CHECK.map(c=>`<li><b>${esc(c[0])}</b> ${esc(c[1])}</li>`).join('')}</ol>`)+
    '<p class="foot">축척은 3팀 확정 치수(13.5×21 m)에 맞춤. 노란 선은 바닥 라인테이프, 칸은 그리지 않음.</p>'}
  if(EDIT)panel.innerHTML=editBlock()+panel.innerHTML;
@@ -843,7 +848,7 @@ if(location.hash==='#photo-import'){msg(null,'<b>대여자산 사진 올리기</
  document.getElementById('phin').onchange=async e=>{const fs=[...e.target.files];let ok=0,ng=[];for(const f of fs){if(!/^[A-Za-z0-9_.-]{1,80}\.(jpg|jpeg|png|webp)$/i.test(f.name)){ng.push(f.name);continue}
   const r=await fetch(`${U}/storage/v1/object/center-photos/ph/${encodeURIComponent(f.name)}`,{method:'POST',headers:{apikey:K,Authorization:'Bearer '+await tok(),'Content-Type':f.type||'image/jpeg','x-upsert':'false'},body:f});if(r.ok)ok++;else ng.push(f.name);document.getElementById('phst').textContent=`올림 ${ok} · 못 올림 ${ng.length}`}
   document.getElementById('phst').textContent=`끝: 올림 ${ok}장 · 못 올림 ${ng.length}장${ng.length?' ('+ng.slice(0,5).join(', ')+(ng.length>5?' …':'')+')':''} · 이미 있는 사진은 덮지 않습니다`}}
-// 원래 화면 실행
+// 원래 화면 실행 (배치 저장 때 서버에도 올리도록 storeLay에 연결 — 2.9.1)
 const sc=document.createElement('script');sc.textContent=document.getElementById('cmain').textContent;document.body.appendChild(sc);
 })();
 </script>
