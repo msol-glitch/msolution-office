@@ -1,15 +1,24 @@
 /* 이력센터 PC 일괄 등록 (현황판) — 핸드폰·카톡에 모아 둔 사진·글을 PC에서 한꺼번에 이력데이터센터에 올림.
-   - 올린 건은 본문 앞에 [PC저장]이 붙고, 핸드폰 이력 화면에 그대로 보이며 현장에서 사진·메모를 이어 붙일 수 있음(기존 qms_history_attach).
-   - 올리기 전에 겹침 확인(qms_pc_dupcheck): 같은 사진(지문), 같은 라인·차종 ±30분 기록, 비슷한 기록(이력센터 재발 묶기와 같은 낱말 기준).
-   - 비슷한 기록이 있으면 '그 건에 반복 발생으로 붙이기'(qms_pc_import link_to) 또는 '새 건으로'를 고름.
-   - 서버 함수 qms_pc_import·qms_pc_dupcheck 가 있어야 동작함 (sql/2026-12-19_pc_import_PENDING.sql, 대표 승인 후 실행).
-   현황판(index.html)이 window.MSOL 로 rpc·upload·me·reload 를 넘겨 줌. 다른 회사로 옮길 때는 이 파일과 연결 몇 줄만 가져가면 됨. */
+   서버는 그대로 씀 (12/19 대표 결정 '서버 그대로'): 이력센터가 이미 쓰는 qms_shopfloor_create(글 등록) + qms_history_attach(사진·메모 붙이기)만 부름.
+   - 본문 맨 앞에 [ＰＣ 기록] 표시. 전각 글자·'기록'은 이력센터 반복 묶기 낱말에서 빠지므로, PC로 올린 건끼리 표시 때문에 잘못 묶이지 않음.
+   - 실제 발생 시각(사진 속 촬영 시각→파일 이름→파일 시각)·라인·유형은 본문이 아니라 첫 메모로 붙임(날짜 숫자가 반복 묶기 낱말에 섞이지 않게).
+     기록 시각은 올린 때로 남음(서버 그대로라 발생 시각 칸을 못 채움). 라인은 공정 칸에도 넣음.
+   - 핸드폰 이력 화면에 같은 차종 목록으로 보이고, 현장에서 사진·메모를 이어 붙일 수 있음(핸드폰 화면·기존 기록은 그대로).
+   - 올리기 전 겹침 확인: ①같은 사진 — PC로 올린 사진은 파일 이름에 사진 지문(SHA-256 앞 16자리)을 넣어 두고 같은 차종 기록의 사진 이름과 비교,
+     이 PC에서 올린 지문도 기억 ②반복 묶임 예상 — 이력센터 자동 묶기 규칙(같은 차종, 최근 180일, 같은 낱말 2개 이상)을 화면에서 똑같이 계산해
+     올리면 어느 건의 '반복 발생'으로 묶일지 미리 보여 줌. 묶기는 서버 규칙이 정함(새 건으로 강제하거나 다른 건에 억지로 붙이는 기능은 서버를 바꿔야 함).
+   현황판(index.html)이 window.MSOL 로 rpc·upload·me·reload 를 넘겨 줌. */
 (()=>{'use strict';
 const W=window,doc=document,$=i=>doc.getElementById(i),M=()=>W.MSOL||{};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const p2=n=>String(n).padStart(2,'0');
 const toast=(m,e)=>M().toast?M().toast(m,e):console.log(m);
 const VEH=['KA4','CE1/CT1','SV1','GN7','SP3k'];
+const MARK='[ＰＣ 기록]';
+const HKEY='msol-himp-hash';const myHashes=()=>{try{return JSON.parse(localStorage.getItem(HKEY)||'{}')}catch(e){return{}}};const rememberHash=(h,id)=>{try{const m=myHashes();m[h.slice(0,16)]=id;const k=Object.keys(m);if(k.length>3000)delete m[k[0]];localStorage.setItem(HKEY,JSON.stringify(m))}catch(e){}};
+// 이력센터 qms.sf_keys 와 같은 낱말 뽑기 (서버 함수 그대로 옮김)
+const STOP=new Set(['발생','불량','생산','다량','다량발','옮김','카톡','사진','기록','진행','금일','오전','오후','확인','작업','제품','판정','정상','단독','사양','g','box','lhd','rhd','pe','기억','문서','기타','변경','교체','내용','으로','에서','하여','이후','대략','현재','부위','부착','관리','gn7','ka4','sp3','sv1','ce1','ct1','mv1','cv1','upr','pab','자동','시험','main']);
+const keysOf=t=>[...new Set(String(t||'').toLowerCase().split(/[^0-9a-z가-힣]+/).filter(w=>[...w].length>=2).map(w=>[...w].slice(0,3).join('')).filter(k=>!STOP.has(k)))];
 const CATS=['불량','설비이상','자재이상','변동점(4M)','변동점·T/O','경험·노하우','기타','미분류'];
 const GAP=10*60*1000;// 10분 넘게 떨어진 사진은 다른 건으로 나눔
 const MAXP=30;// 한 기록에 자료 30개까지 (이력센터 규칙)
@@ -57,7 +66,7 @@ function close(){if(busy)return;const d=$('hid');if(d)d.close?d.close():d.remove
 
 function render(){const d=$('hid');if(!d)return;const pend=G.filter(g=>!g.done&&!(g.choice==='skip'));
  const opt=(arr,v,blank)=>(blank?`<option value="">${blank}</option>`:'')+arr.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join('');
- d.innerHTML=`<div class="hw"><div class="hh"><b>이력센터에 PC로 올리기</b><span>대표·이성희만 · 이력센터에 [PC저장]으로 들어가고 핸드폰에서도 보입니다</span><button type="button" class="x" data-a="close" aria-label="닫기">×</button></div>
+ d.innerHTML=`<div class="hw"><div class="hh"><b>이력센터에 PC로 올리기</b><span>대표·이성희만 · 이력센터에 [ＰＣ 기록]으로 들어가고 핸드폰 이력 화면(같은 차종)에서도 보입니다</span><button type="button" class="x" data-a="close" aria-label="닫기">×</button></div>
  <div class="hb">
   <div class="hz" id="hidz" tabindex="0">핸드폰·카톡에서 모아 둔 사진을 여기로 끌어다 놓거나, 누르거나, Ctrl+V 하세요 (여러 장)<br><small>찍은 시각이 10분 넘게 떨어지면 다른 건으로 나눕니다. 시각은 사진 속 촬영 시각 → 파일 이름 → 파일 저장 시각 순으로 읽습니다.</small><input type="file" id="hidf" accept="image/*" multiple hidden></div>
   <div class="hbar"><span>모든 건에 채우기</span><select id="hidv">${opt(VEH,'', '차종')}</select><input id="hidl" list="hidll" placeholder="라인"><select id="hidc">${opt(CATS,'불량')}</select><button type="button" data-a="fill">채우기</button><span class="sp"></span><button type="button" data-a="text">글만 한 건 추가</button></div>
@@ -72,14 +81,12 @@ function render(){const d=$('hid');if(!d)return;const pend=G.filter(g=>!g.done&&
 
 function card(g,i,opt){const lock=g.done||busy;const r=g.res;
  let chk='';
- if(g.done)chk=`<p class="ok">올라감 · 이력센터 ${g.done.id}번${g.done.recur?` · 같은 사건 반복 ${g.done.recur}회째`:''}</p>`;
- else if(r){const same=r.same_photo||[],sim=r.similar||[],near=r.same_time||[];
-  if(same.length)chk+=`<div class="bad">같은 사진이 이미 PC로 올라가 있습니다: ${same.map(x=>`${x.id}번 ${md(x.at)} ${esc(x.title)}`).join(' / ')}
-   <label><input type="radio" name="c${g.key}" value="skip"${g.choice==='skip'?' checked':''}${lock?' disabled':''}> 이 건은 올리지 않음</label></div>`;
-  if(sim.length)chk+=`<div class="sim"><b>비슷한 기록이 있습니다.</b> 같은 불량이면 그 건에 붙여 '반복 발생'으로 셉니다.${sim.map(x=>`<label><input type="radio" name="c${g.key}" value="link:${x.id}"${g.choice==='link'&&g.linkTo===x.id?' checked':''}${lock?' disabled':''}> ${x.id}번에 반복 발생으로 붙이기 · ${md(x.at)} ${esc(x.line||x.vehicle||'')} · ${esc(x.title)}${x.recur?` <em>(지금 반복 ${x.recur}회)</em>`:''}<small>겹친 낱말: ${esc((x.words||[]).join(', '))}</small></label>`).join('')}</div>`;
-  if(near.length)chk+=`<div class="near">같은 라인·차종에 30분 안 기록: ${near.map(x=>`${x.id}번 ${md(x.at)} ${esc(x.title)}`).join(' / ')}</div>`;
-  if(same.length||sim.length)chk+=`<label class="nw"><input type="radio" name="c${g.key}" value="new"${g.choice==='new'?' checked':''}${lock?' disabled':''}> 새 건으로 올리기</label>`;
-  else chk+=`<p class="ok2">겹치는 기록 없음 · 새 건으로 올립니다</p>`}
+ if(g.done)chk=`<p class="ok">올라감 · 이력센터 ${g.done.id}번${g.done.with?` · ${g.done.with}번 기록의 반복 발생으로 묶였을 것 (규칙 예상)`:''}</p>`;
+ else if(r){const same=r.same_photo||[],sim=r.similar;
+  if(same.length)chk+=`<div class="bad">같은 사진이 이미 이력센터에 있습니다: ${same.map(x=>`${x.id}번${x.at?' '+md(x.at):''}${x.title?' '+esc(x.title):''}`).join(' / ')}</div>`;
+  if(sim)chk+=`<div class="sim"><b>올리면 ${sim.id}번 기록의 '반복 발생'으로 묶입니다.</b> ${md(sim.at)} ${esc(sim.vehicle||'')} · ${esc(sim.title)}<small>이력센터 자동 묶기 규칙(같은 차종, 최근 180일, 같은 낱말 2개 이상) · 겹친 낱말: ${esc(sim.words.join(', '))}</small></div>`;
+  else if(!same.length)chk+=`<p class="ok2">겹치는 기록 없음 · 새 건으로 올라갑니다</p>`;
+  if(same.length||sim)chk+=`<label class="nw"><input type="radio" name="c${g.key}" value="go"${g.choice!=='skip'?' checked':''}${lock?' disabled':''}> ${sim?'올리기 (반복 발생으로 묶임)':'그래도 올리기'}</label><label class="nw"><input type="radio" name="c${g.key}" value="skip"${g.choice==='skip'?' checked':''}${lock?' disabled':''}> 올리지 않기 (이미 있는 기록)</label>`}
  if(g.err)chk+=`<p class="bad">${esc(g.err)}</p>`;
  return `<section class="hc${g.done?' done':''}${g.choice==='skip'&&!g.done?' skip':''}" data-k="${g.key}"><div class="ht"><b>${i+1}건</b><span>사진 ${g.photos.length}장${g.photos[0]?` · 시각은 ${esc(g.photos[0].src)}`:''}</span><span class="sp"></span>${lock?'':`<button type="button" data-a="del">이 건 빼기</button>`}</div>
  ${g.photos.length?`<div class="hp">${g.photos.map((p,j)=>`<figure><img src="${p.u}" alt=""><figcaption>${md(p.at)} ${p2(new Date(p.at).getHours())}:${p2(new Date(p.at).getMinutes())}</figcaption>${lock?'':`<div><button type="button" data-a="px" data-j="${j}" title="빼기">×</button>${i>0?`<button type="button" data-a="pprev" data-j="${j}" title="앞 건으로">←</button>`:''}${j>0?`<button type="button" data-a="psplit" data-j="${j}" title="여기서 새 건으로 나누기">✂</button>`:''}</div>`}</figure>`).join('')}</div>`:''}
@@ -89,10 +96,10 @@ function card(g,i,opt){const lock=g.done||busy;const r=g.res;
 
 function gOf(el){const k=el.closest('[data-k]')?.dataset.k;return G.find(g=>g.key===k)}
 function onInput(e){const t=e.target,g=gOf(t);
- if(t.type==='radio'&&g){const v=t.value;if(v==='skip')g.choice='skip';else if(v==='new'){g.choice='new';g.linkTo=null}else if(v.startsWith('link:')){g.choice='link';g.linkTo=+v.slice(5)}render();return}
+ if(t.type==='radio'&&g){g.choice=t.value==='skip'?'skip':'go';render();return}
  if(!g||!t.dataset.f)return;const f=t.dataset.f;
  if(f==='at'){const d=new Date(t.value);if(!isNaN(d))g.at=d.getTime()}else g[f]=t.value;
- if(e.type==='change'||f!=='text'){g.res=null;checked=false}else{g.res=null;checked=false}
+ g.res=null;checked=false;
  const m=$('hidm');if(m)m.textContent='바뀐 내용은 올리기 전에 겹침을 다시 확인합니다'}
 async function onClick(e){const b=e.target.closest('button[data-a]');if(!b||busy)return;const a=b.dataset.a,g=gOf(b);
  if(a==='close')return close();
@@ -105,19 +112,27 @@ async function onClick(e){const b=e.target.closest('button[data-a]');if(!b||busy
  if(a==='check')return check();
  if(a==='go')return go()}
 
-// ── 겹침 확인 ──
+// ── 겹침 확인: 이력센터 목록(qms_history_list, 핸드폰과 같은 함수)을 차종별로 읽어 화면에서 비교 ──
+const ymdOf=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const firstLine=t=>String(t||'').replace(MARK,'').trim().split('\n')[0].slice(0,50);
 async function check(){const rpc=M().rpc;if(!rpc)return toast('현황판을 새로고침(F5)해 주세요',1);
  const L=G.filter(g=>!g.done);if(!L.length)return;
- const miss=L.find(g=>!g.text.trim()&&!g.photos.length);if(miss)return toast('사진도 글도 없는 건이 있습니다',1);
+ if(L.find(g=>!g.text.trim()&&!g.photos.length))return toast('사진도 글도 없는 건이 있습니다',1);
+ const nov=L.find(g=>!g.veh);if(nov)return toast('건마다 차종을 골라 주세요 (핸드폰 이력 화면이 차종으로 보여 줍니다)',1);
  busy=true;render();
- try{const r=await rpc('qms_pc_dupcheck',{p:{items:L.map(g=>({key:g.key,text:[g.text,g.cat].join(' '),vehicle:g.veh,line:g.line,at:new Date(g.at).toISOString(),hashes:g.photos.map(p=>p.h)}))}});
-  if(r&&Array.isArray(r.lines))LINESET=[...new Set([...LINESET,...r.lines])].sort();
-  for(const it of (r&&r.items)||[]){const g=G.find(x=>x.key===it.key);if(!g)continue;g.res=it;g.err='';
-   if((it.same_photo||[]).length)g.choice='skip';
-   else if((it.similar||[]).length){g.choice='link';g.linkTo=it.similar[0].id}// 같은 불량을 새 건으로 또 쌓지 않게: 가장 비슷한 건에 붙이는 것을 먼저 골라 둠 (바꿀 수 있음)
-   else{g.choice='new';g.linkTo=null}}
+ try{const to=new Date(),from=new Date(Date.now()-180*864e5),byV={};
+  for(const v of [...new Set(L.map(g=>g.veh))])byV[v]=await rpc('qms_history_list',{p_vehicle:v,p_lines:null,p_from:ymdOf(from),p_to:ymdOf(to),p_include_test:false,p_limit:1000})||[];
+  const mine=myHashes();
+  LINESET=[...new Set([...LINESET,...Object.values(byV).flat().map(e=>e.line_name).filter(Boolean)])].sort();
+  for(const g of L){const ev=byV[g.veh]||[],hs=new Set(g.photos.map(p=>p.h.slice(0,16)));
+   const same=[];for(const e of ev)for(const m of (e.media||[])){const x=/\/pc_([0-9a-f]{16})\./.exec(m.path||'');if(x&&hs.has(x[1])){same.push({id:e.id,at:e.occurred_at,title:firstLine(e.raw_text)});break}}
+   for(const p of g.photos){const id=mine[p.h.slice(0,16)];if(id&&!same.some(x=>x.id===id))same.push({id,at:null,title:'이 PC에서 올린 사진'})}
+   const my=keysOf(MARK+' '+g.text);let best=null;
+   if(my.length>=2)for(const e of ev){if(/^판정: 정상/.test(e.raw_text||''))continue;const w=keysOf(e.raw_text).filter(k=>my.includes(k));
+    if(w.length>=2&&(!best||w.length>best.words.length||(w.length===best.words.length&&e.occurred_at>best.at)))best={id:e.id,at:e.occurred_at,vehicle:e.vehicle,title:firstLine(e.raw_text),words:w}}
+   g.res={same_photo:same,similar:best};g.err='';g.choice=same.length?'skip':'go'}
   checked=true}
- catch(x){toast(/qms_pc_dupcheck/.test(x.message||'')?'서버에 겹침 확인 기능이 아직 없습니다 (승인 후 추가)':(x.message||String(x)),1)}
+ catch(x){toast(x.message||String(x),1)}
  finally{busy=false;render()}}
 
 // ── 올리기: 건마다 ①기록 만들기(또는 기존 사건에 반복 발생으로) ②사진 줄여서 올리기 ③사진 붙이기 ──
@@ -126,18 +141,17 @@ async function shrink(f){let im;try{im=await createImageBitmap(f,{imageOrientati
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);im.close?.();
  return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('사진 변환 실패')),'image/jpeg',.85))}
 async function go(){const m=M();if(!m.rpc||!m.upload)return toast('현황판을 새로고침(F5)해 주세요',1);
- if(!checked||G.some(g=>!g.done&&!g.res)){await check();if(!checked)return;toast('겹침 확인 결과를 보고 다시 올리기를 눌러 주세요');return}
+ if(!checked||G.some(g=>!g.done&&!g.res)){await check();if(checked)toast('겹침 확인 결과를 보고 다시 올리기를 눌러 주세요');return}
  const L=G.filter(g=>!g.done&&g.choice!=='skip');if(!L.length)return;
  const bad=L.find(g=>!g.text.trim()||g.text.trim().length<2);if(bad)return toast('건마다 내용을 두 글자 이상 적어 주세요',1);
  busy=true;let ok=0,n=0;const me=m.me?.()?.id;
  for(const g of L){n++;const msg=$('hidm');if(msg)msg.textContent=`올리는 중… ${n}/${L.length}건`;g.err='';render();
-  try{const r=await m.rpc('qms_pc_import',{p:{text:g.text.trim(),occurred_at:new Date(g.at).toISOString(),vehicle:g.veh,line_name:g.line,event_category:g.cat,
-     hashes:g.photos.map(p=>p.h),files:g.photos.map(p=>(p.f.name||'붙인사진').slice(0,120)),...(g.choice==='link'&&g.linkTo?{link_to:g.linkTo}:{})}});
-   const id=r&&r.id;if(!id)throw new Error('기록 번호를 받지 못했습니다');
-   g.done={id,recur:r.recur||0};// 기록은 이미 생김 → 사진이 실패해도 이 건을 다시 만들지 않음
-   if(g.photos.length){const paths=[];let k=0;
-    for(const p of g.photos){const blob=await shrink(p.f),path=`${me}/sf/${id}/${Date.now()}_${k++}.jpg`;await m.upload('quality-evidence',path,blob,'image/jpeg');paths.push(path)}
-    await m.rpc('qms_history_attach',{p_event_id:id,p_paths:paths,p_note:null})}
+  try{const body=`${MARK} ${g.text.trim()}`.slice(0,4900);
+   const id=await m.rpc('qms_shopfloor_create',{p_raw_text:body,p_vehicle:g.veh,p_process:g.line||null});if(!id)throw new Error('기록 번호를 받지 못했습니다');
+   g.done={id:+id,with:g.res?.similar?.id||null};// 기록은 이미 생김 → 사진이 실패해도 이 건을 다시 만들지 않음
+   const d=new Date(g.at),note=`ＰＣ로 옮긴 기록 · 실제 발생 ${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}. ${p2(d.getHours())}:${p2(d.getMinutes())}${g.photos[0]?` (${g.photos[0].src})`:''}${g.line?` · 라인 ${g.line}`:''}${g.cat?` · 유형 ${g.cat}`:''}`;
+   const paths=[];for(const p of g.photos){const blob=await shrink(p.f),path=`${me}/sf/${id}/pc_${p.h.slice(0,16)}.jpg`;await m.upload('quality-evidence',path,blob,'image/jpeg');paths.push(path);rememberHash(p.h,+id)}
+   await m.rpc('qms_history_attach',{p_event_id:+id,p_paths:paths,p_note:note.slice(0,3000)});
    ok++}
   catch(x){g.err=(g.done?`기록 ${g.done.id}번은 만들어졌는데 사진을 붙이지 못했습니다: `:'')+(x.message||String(x))}}
  busy=false;render();toast(`이력센터에 ${ok}건을 올렸습니다${ok<L.length?` · ${L.length-ok}건은 다시 확인해 주세요`:''}`,ok<L.length);m.reload?.()}
