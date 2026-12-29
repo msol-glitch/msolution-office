@@ -1,0 +1,4 @@
+-- 현황판 트윈의 연구센터(대표 계정만)·1인칭(직원 로그인) 읽기 창구. 서버에 이미 적용됨 (migration: rnd_office_board_read)
+-- 표: rnd.docs(판독값 사본), rnd.keys(잠근 파일 열쇠, 값은 서버에만)
+-- 함수: office_rnd_key(이름), office_rnd_docs(모음), office_rnd_milling(), office_rnd_photo(id,off,len) — 모두 office.guard() 통과 후, 연구 자료는 대표 계정만
+-- 되돌리기: drop function public.office_rnd_key(text), public.office_rnd_docs(text), public.office_rnd_milling(), public.office_rnd_photo(bigint,int,int); drop table rnd.docs, rnd.keys;
